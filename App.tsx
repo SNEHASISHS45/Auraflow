@@ -134,10 +134,10 @@ const App: React.FC = () => {
     navigate(`/${tab === AppTab.HOME ? '' : tab}`);
   };
 
-  const refreshWallpapers = async () => {
+  const refreshWallpapers = useCallback(async () => {
     const items = await dbService.getAllWallpapers();
     setWallpapers(items);
-  };
+  }, []);
 
   if (isLoading) return (
     <div className="min-h-screen bg-background-dark">
