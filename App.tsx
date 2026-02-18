@@ -129,15 +129,23 @@ const App: React.FC = () => {
     return () => unsubAuth();
   }, []);
 
-  const navigateToTab = (tab: AppTab) => {
+  // Memoized navigation handler to prevent re-renders of child components
+  const navigateToTab = useCallback((tab: AppTab) => {
     soundService.playTap();
     navigate(`/${tab === AppTab.HOME ? '' : tab}`);
-  };
+  }, [navigate]);
 
-  const refreshWallpapers = async () => {
+  // Memoized refresh handler to prevent PullToRefresh re-initialization
+  const refreshWallpapers = useCallback(async () => {
     const items = await dbService.getAllWallpapers();
     setWallpapers(items);
-  };
+  }, []);
+
+  // Stable handlers for UI actions to maintain prop stability
+  const handleNotificationOpen = useCallback(() => setIsNotificationOpen(true), []);
+  const handleNotificationClose = useCallback(() => setIsNotificationOpen(false), []);
+  const handleSearchClick = useCallback(() => navigateToTab(AppTab.EXPLORE), [navigateToTab]);
+  const handleInstallDismiss = useCallback(() => setShowInstallBanner(false), []);
 
   if (isLoading) return (
     <div className="min-h-screen bg-background-dark">
@@ -151,7 +159,7 @@ const App: React.FC = () => {
         <Sidebar
           activeTab={activeTab}
           setActiveTab={navigateToTab}
-          onNotificationOpen={() => setIsNotificationOpen(true)}
+          onNotificationOpen={handleNotificationOpen}
         />
       )}
 
@@ -165,8 +173,8 @@ const App: React.FC = () => {
               setActiveTab={navigateToTab}
               canGoBack={location.pathname !== '/'}
               onBack={handleBack}
-              onNotificationOpen={() => setIsNotificationOpen(true)}
-              onSearchClick={() => navigateToTab(AppTab.EXPLORE)}
+              onNotificationOpen={handleNotificationOpen}
+              onSearchClick={handleSearchClick}
               pullY={pullY}
             />
 
@@ -320,11 +328,11 @@ const App: React.FC = () => {
         )}
       </AnimatePresence>
 
-      {showInstallBanner && <PWAInstallBanner deferredPrompt={deferredPrompt} onClose={() => setShowInstallBanner(false)} />}
+      {showInstallBanner && <PWAInstallBanner deferredPrompt={deferredPrompt} onClose={handleInstallDismiss} />}
 
       <NotificationPanel
         isOpen={isNotificationOpen}
-        onClose={() => setIsNotificationOpen(false)}
+        onClose={handleNotificationClose}
         currentUser={currentUser}
       />
     </div >
