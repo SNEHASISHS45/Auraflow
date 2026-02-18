@@ -25,7 +25,8 @@ interface NavProps {
   currentUser?: User | null;
 }
 
-export const BottomNav: React.FC<NavProps> = ({ activeTab, setActiveTab, currentUser }) => {
+// Memoized to prevent re-renders on parent state changes
+export const BottomNav: React.FC<NavProps> = React.memo(({ activeTab, setActiveTab, currentUser }) => {
   return (
     <nav className="fixed bottom-0 left-0 right-0 z-[100] pb-[env(safe-area-inset-bottom)] bg-black border-t border-white/10 lg:hidden shadow-3 dark">
       <div className="flex items-center justify-around h-20 px-2">
@@ -72,9 +73,10 @@ export const BottomNav: React.FC<NavProps> = ({ activeTab, setActiveTab, current
       </div>
     </nav>
   );
-};
+});
 
-export const Sidebar: React.FC<NavProps> = ({ activeTab, setActiveTab, onNotificationOpen }) => {
+// Memoized sidebar to avoid re-rendering on mobile interactions
+export const Sidebar: React.FC<NavProps> = React.memo(({ activeTab, setActiveTab, onNotificationOpen }) => {
   return (
     <aside className="hidden lg:flex flex-col w-72 h-screen border-r border-outline/10 bg-surface p-8 z-[110]">
       <div className="mb-16 px-4">
@@ -126,9 +128,10 @@ export const Sidebar: React.FC<NavProps> = ({ activeTab, setActiveTab, onNotific
       </div>
     </aside>
   );
-};
+});
 
-export const TopBar: React.FC<NavProps & { title: string; hideOnDesktop?: boolean; onSearchClick?: () => void; pullY?: MotionValue<number> }> = ({
+// Memoized TopBar to prevent re-renders during scroll/pull interactions
+export const TopBar: React.FC<NavProps & { title: string; hideOnDesktop?: boolean; onSearchClick?: () => void; pullY?: MotionValue<number> }> = React.memo(({
   title,
   hideOnDesktop,
   canGoBack,
@@ -214,4 +217,4 @@ export const TopBar: React.FC<NavProps & { title: string; hideOnDesktop?: boolea
       </motion.header>
     </>
   );
-};
+});
