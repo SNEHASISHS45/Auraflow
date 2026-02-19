@@ -1,4 +1,5 @@
 import React, { useMemo } from 'react';
+import { debounce } from '../../lib/utils';
 
 interface MasonryProps<T> {
     items: T[];
@@ -38,9 +39,11 @@ export function Masonry<T extends { id: string | number }>({
             setCurrentCols(breakpoint ? columns[breakpoint] : 2);
         };
 
+        const debouncedUpdateCols = debounce(updateCols, 150);
+
         updateCols();
-        window.addEventListener('resize', updateCols);
-        return () => window.removeEventListener('resize', updateCols);
+        window.addEventListener('resize', debouncedUpdateCols);
+        return () => window.removeEventListener('resize', debouncedUpdateCols);
     }, [columns]);
 
     // Distribute items into columns using shortest-column-first
