@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, animate, useMotionValue, MotionValue, useTransform } from 'framer-motion';
 import { RefreshCw } from 'lucide-react';
 import { soundService } from '../../services/soundService';
@@ -9,6 +9,10 @@ interface PullToRefreshProps {
     pullY?: MotionValue<number>;
 }
 
+// iPhone-like constants
+const PULL_THRESHOLD = 80;
+const REFRESH_Y = 60;
+
 export const PullToRefresh: React.FC<PullToRefreshProps> = ({ onRefresh, children, pullY }) => {
     const internalY = useMotionValue(0);
     const y = pullY || internalY;
@@ -16,13 +20,27 @@ export const PullToRefresh: React.FC<PullToRefreshProps> = ({ onRefresh, childre
     const [pullProgress, setPullProgress] = useState(0);
     const [canDrag, setCanDrag] = useState(true);
 
-    // iPhone-like constants
-    const PULL_THRESHOLD = 80;
-    const REFRESH_Y = 60;
-
     const containerRef = useRef<HTMLDivElement>(null);
     const startY = useRef(0);
     const isActuallyDragging = useRef(false);
+
+    // Refs for stable access in event handlers
+    const onRefreshRef = useRef(onRefresh);
+    const canDragRef = useRef(canDrag);
+    const isRefreshingRef = useRef(isRefreshing);
+
+    // Update refs when state/props change
+    useEffect(() => {
+        onRefreshRef.current = onRefresh;
+    }, [onRefresh]);
+
+    useEffect(() => {
+        canDragRef.current = canDrag;
+    }, [canDrag]);
+
+    useEffect(() => {
+        isRefreshingRef.current = isRefreshing;
+    }, [isRefreshing]);
 
     useEffect(() => {
         const scrollParent = containerRef.current?.closest('.overflow-y-auto');
@@ -36,7 +54,7 @@ export const PullToRefresh: React.FC<PullToRefreshProps> = ({ onRefresh, childre
         return () => scrollParent.removeEventListener('scroll', handleScroll);
     }, []);
 
-    const handleRelease = async () => {
+    const handleRelease = useCallback(async () => {
         const currentY = y.get();
 
         if (currentY >= PULL_THRESHOLD) {
@@ -49,7 +67,9 @@ export const PullToRefresh: React.FC<PullToRefreshProps> = ({ onRefresh, childre
             });
 
             try {
-                await onRefresh();
+                if (onRefreshRef.current) {
+                    await onRefreshRef.current();
+                }
             } finally {
                 setIsRefreshing(false);
                 animate(y, 0, {
@@ -67,20 +87,20 @@ export const PullToRefresh: React.FC<PullToRefreshProps> = ({ onRefresh, childre
             });
             setPullProgress(0);
         }
-    };
+    }, [y]);
 
     useEffect(() => {
         const el = containerRef.current;
         if (!el) return;
 
         const handleTouchStart = (e: TouchEvent) => {
-            if (!canDrag || isRefreshing) return;
+            if (!canDragRef.current || isRefreshingRef.current) return;
             startY.current = e.touches[0].clientY;
             isActuallyDragging.current = false;
         };
 
         const handleTouchMove = (e: TouchEvent) => {
-            if (!canDrag || isRefreshing) return;
+            if (!canDragRef.current || isRefreshingRef.current) return;
 
             const currentY = e.touches[0].clientY;
             const diff = currentY - startY.current;
@@ -108,6 +128,7 @@ export const PullToRefresh: React.FC<PullToRefreshProps> = ({ onRefresh, childre
             isActuallyDragging.current = false;
         };
 
+        // Add listeners once. They use refs to access current state.
         el.addEventListener('touchstart', handleTouchStart, { passive: true });
         el.addEventListener('touchmove', handleTouchMove, { passive: false });
         el.addEventListener('touchend', handleTouchEnd, { passive: true });
@@ -117,7 +138,7 @@ export const PullToRefresh: React.FC<PullToRefreshProps> = ({ onRefresh, childre
             el.removeEventListener('touchmove', handleTouchMove);
             el.removeEventListener('touchend', handleTouchEnd);
         };
-    }, [canDrag, isRefreshing, y, PULL_THRESHOLD, onRefresh, handleRelease]);
+    }, [y, handleRelease]);
 
     return (
         <div ref={containerRef} className="relative w-full min-h-full">
