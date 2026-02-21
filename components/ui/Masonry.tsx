@@ -13,14 +13,19 @@ interface MasonryProps<T> {
  * Uses the "Shortest Column First" algorithm to distribute items across columns
  * with tight spacing and responsive breakpoints matching Pinterest's layout.
  */
+const DEFAULT_COLUMNS = { 0: 2, 640: 2, 768: 3, 1024: 4, 1280: 5, 1536: 6 };
+
 export function Masonry<T extends { id: string | number }>({
     items,
     renderItem,
-    columns = { 0: 2, 640: 2, 768: 3, 1024: 4, 1280: 5, 1536: 6 },
+    columns = DEFAULT_COLUMNS,
     gap = 8,
     className = ""
 }: MasonryProps<T>) {
     const [currentCols, setCurrentCols] = React.useState(2);
+
+    // Stable dependency for resize listener
+    const columnsHash = JSON.stringify(columns);
 
     React.useEffect(() => {
         const updateCols = () => {
@@ -41,7 +46,8 @@ export function Masonry<T extends { id: string | number }>({
         updateCols();
         window.addEventListener('resize', updateCols);
         return () => window.removeEventListener('resize', updateCols);
-    }, [columns]);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [columnsHash]); // Rely on stable hash to prevent listener re-binding
 
     // Distribute items into columns using shortest-column-first
     const columnData = useMemo(() => {
