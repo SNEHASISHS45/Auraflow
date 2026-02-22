@@ -110,6 +110,16 @@ const App: React.FC = () => {
     return () => window.removeEventListener('beforeinstallprompt', handler);
   }, []);
 
+  const navigateToTab = useCallback((tab: AppTab) => {
+    soundService.playTap();
+    navigate(`/${tab === AppTab.HOME ? '' : tab}`);
+  }, [navigate]);
+
+  const refreshWallpapers = useCallback(async () => {
+    const items = await dbService.getAllWallpapers();
+    setWallpapers(items);
+  }, []);
+
   useEffect(() => {
     const saved = localStorage.getItem('aura_saved_ids');
     const liked = localStorage.getItem('aura_liked_ids');
@@ -127,17 +137,7 @@ const App: React.FC = () => {
 
     refreshWallpapers();
     return () => unsubAuth();
-  }, []);
-
-  const navigateToTab = (tab: AppTab) => {
-    soundService.playTap();
-    navigate(`/${tab === AppTab.HOME ? '' : tab}`);
-  };
-
-  const refreshWallpapers = async () => {
-    const items = await dbService.getAllWallpapers();
-    setWallpapers(items);
-  };
+  }, [refreshWallpapers]);
 
   if (isLoading) return (
     <div className="min-h-screen bg-background-dark">
