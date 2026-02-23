@@ -17,3 +17,7 @@
 ## 2024-05-23 - Code Splitting Routes with AnimatePresence
 **Learning:** Implementing code splitting (`React.lazy`) on `react-router-dom` routes wrapped in `AnimatePresence` requires careful handling. `AnimatePresence` relies on the direct child having a unique `key` to trigger exit animations. Since `Routes` handles the rendering, we must place the `key={location.pathname}` prop on `Routes` itself.
 **Action:** When combining `AnimatePresence`, `Routes`, and `Suspense`, ensure `Suspense` wraps `AnimatePresence` (or vice versa depending on desired loading behavior) and `Routes` is keyed. Use the `import().then(m => ({ default: m.NamedExport }))` pattern for lazy loading named exports.
+
+## 2026-02-27 - Composition and Caching Gaps
+**Learning:** Performance bottlenecks often hide in composition functions (like `getMixedFeed`) where one unoptimized dependency (like `getPopularVideos`) negates the benefits of optimized ones (like `getCurated`). The entire composed result becomes uncacheable or slow.
+**Action:** When auditing service methods, trace all dependencies of composite functions. Ensure caching is applied consistently across all data fetching methods to prevent "leakage" of network requests in composed operations.

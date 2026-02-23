@@ -140,21 +140,43 @@ function videoToWallpaper(video: PexelsVideo): WallpaperItem {
     };
 }
 
-// Cache for curated photos
-const curatedCache = new Map<string, { timestamp: number, data: WallpaperItem[] }>();
-const CACHE_DURATION = 5 * 60 * 1000; // 5 minutes
+// Shared Cache for Pexels requests
+const CACHE_TTL = 5 * 60 * 1000; // 5 minutes
+const MAX_CACHE_SIZE = 50;
+const cache = new Map<string, { timestamp: number; data: WallpaperItem[] }>();
+
+function getFromCache(key: string): WallpaperItem[] | null {
+    const cached = cache.get(key);
+    if (cached) {
+        if (Date.now() - cached.timestamp < CACHE_TTL) {
+            // Refresh LRU: re-insert at end
+            cache.delete(key);
+            cache.set(key, cached);
+            return cached.data;
+        } else {
+            cache.delete(key);
+        }
+    }
+    return null;
+}
+
+function setInCache(key: string, data: WallpaperItem[]) {
+    if (cache.size >= MAX_CACHE_SIZE) {
+        // Remove oldest (first inserted)
+        const oldestKey = cache.keys().next().value;
+        if (oldestKey) cache.delete(oldestKey);
+    }
+    cache.set(key, { timestamp: Date.now(), data });
+}
 
 export const pexelsService = {
     /**
      * Get curated photos for the home feed
      */
     async getCurated(page: number = 1, perPage: number = 20): Promise<WallpaperItem[]> {
-        const cacheKey = `curated-${page}-${perPage}`;
-        const cached = curatedCache.get(cacheKey);
-
-        if (cached && (Date.now() - cached.timestamp < CACHE_DURATION)) {
-            return cached.data;
-        }
+        const cacheKey = `curated:${page}:${perPage}`;
+        const cached = getFromCache(cacheKey);
+        if (cached) return cached;
 
         try {
             const response = await fetch(`${BASE_URL}/curated?page=${page}&per_page=${perPage}`, { headers });
@@ -162,7 +184,7 @@ export const pexelsService = {
             const data: PexelsSearchResponse = await response.json();
             const result = data.photos.map(photoToWallpaper);
 
-            curatedCache.set(cacheKey, { timestamp: Date.now(), data: result });
+            setInCache(cacheKey, result);
             return result;
         } catch (error) {
             console.error('Pexels curated error:', error);
@@ -175,6 +197,10 @@ export const pexelsService = {
      * Note: Pexels only has stock photos, not copyrighted content like Marvel, Anime, etc.
      */
     async searchPhotos(query: string, page: number = 1, perPage: number = 20): Promise<WallpaperItem[]> {
+        const cacheKey = `search-photos:${query}:${page}:${perPage}`;
+        const cached = getFromCache(cacheKey);
+        if (cached) return cached;
+
         try {
             const response = await fetch(
                 `${BASE_URL}/search?query=${encodeURIComponent(query)}&page=${page}&per_page=${perPage}&orientation=portrait`,
@@ -182,7 +208,10 @@ export const pexelsService = {
             );
             if (!response.ok) throw new Error('Failed to search photos');
             const data: PexelsSearchResponse = await response.json();
-            return data.photos.map(photoToWallpaper);
+            const result = data.photos.map(photoToWallpaper);
+
+            setInCache(cacheKey, result);
+            return result;
         } catch (error) {
             console.error('Pexels search error:', error);
             return [];
@@ -193,11 +222,18 @@ export const pexelsService = {
      * Get popular videos for live wallpapers
      */
     async getPopularVideos(page: number = 1, perPage: number = 10): Promise<WallpaperItem[]> {
+        const cacheKey = `popular-videos:${page}:${perPage}`;
+        const cached = getFromCache(cacheKey);
+        if (cached) return cached;
+
         try {
             const response = await fetch(`${VIDEO_URL}/popular?page=${page}&per_page=${perPage}`, { headers });
             if (!response.ok) throw new Error('Failed to fetch videos');
             const data: PexelsVideoResponse = await response.json();
-            return data.videos.map(videoToWallpaper);
+            const result = data.videos.map(videoToWallpaper);
+
+            setInCache(cacheKey, result);
+            return result;
         } catch (error) {
             console.error('Pexels videos error:', error);
             return [];
@@ -208,6 +244,10 @@ export const pexelsService = {
      * Search for videos
      */
     async searchVideos(query: string, page: number = 1, perPage: number = 10): Promise<WallpaperItem[]> {
+        const cacheKey = `search-videos:${query}:${page}:${perPage}`;
+        const cached = getFromCache(cacheKey);
+        if (cached) return cached;
+
         try {
             const response = await fetch(
                 `${VIDEO_URL}/search?query=${encodeURIComponent(query)}&page=${page}&per_page=${perPage}&orientation=portrait`,
@@ -215,7 +255,10 @@ export const pexelsService = {
             );
             if (!response.ok) throw new Error('Failed to search videos');
             const data: PexelsVideoResponse = await response.json();
-            return data.videos.map(videoToWallpaper);
+            const result = data.videos.map(videoToWallpaper);
+
+            setInCache(cacheKey, result);
+            return result;
         } catch (error) {
             console.error('Pexels video search error:', error);
             return [];
