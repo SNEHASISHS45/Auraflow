@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, animate, useMotionValue, MotionValue, useTransform } from 'framer-motion';
 import { RefreshCw } from 'lucide-react';
 import { soundService } from '../../services/soundService';
@@ -36,7 +36,7 @@ export const PullToRefresh: React.FC<PullToRefreshProps> = ({ onRefresh, childre
         return () => scrollParent.removeEventListener('scroll', handleScroll);
     }, []);
 
-    const handleRelease = async () => {
+    const handleRelease = useCallback(async () => {
         const currentY = y.get();
 
         if (currentY >= PULL_THRESHOLD) {
@@ -67,7 +67,7 @@ export const PullToRefresh: React.FC<PullToRefreshProps> = ({ onRefresh, childre
             });
             setPullProgress(0);
         }
-    };
+    }, [y, PULL_THRESHOLD, onRefresh, REFRESH_Y]);
 
     useEffect(() => {
         const el = containerRef.current;
@@ -117,7 +117,7 @@ export const PullToRefresh: React.FC<PullToRefreshProps> = ({ onRefresh, childre
             el.removeEventListener('touchmove', handleTouchMove);
             el.removeEventListener('touchend', handleTouchEnd);
         };
-    }, [canDrag, isRefreshing, y, PULL_THRESHOLD, onRefresh, handleRelease]);
+    }, [canDrag, isRefreshing, y, PULL_THRESHOLD, handleRelease]);
 
     return (
         <div ref={containerRef} className="relative w-full min-h-full">

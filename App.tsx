@@ -86,6 +86,11 @@ const App: React.FC = () => {
     soundService.playTick();
   }, [selectedWallpaper, isSearchOpen, showAuth, isNotificationOpen, navigate]);
 
+  const refreshWallpapers = useCallback(async () => {
+    const items = await dbService.getAllWallpapers();
+    setWallpapers(items);
+  }, []);
+
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') handleBack();
@@ -127,17 +132,15 @@ const App: React.FC = () => {
 
     refreshWallpapers();
     return () => unsubAuth();
-  }, []);
+  }, [refreshWallpapers]);
 
-  const navigateToTab = (tab: AppTab) => {
+  const navigateToTab = useCallback((tab: AppTab) => {
     soundService.playTap();
     navigate(`/${tab === AppTab.HOME ? '' : tab}`);
-  };
+  }, [navigate]);
 
-  const refreshWallpapers = async () => {
-    const items = await dbService.getAllWallpapers();
-    setWallpapers(items);
-  };
+  const handleNotificationOpen = useCallback(() => setIsNotificationOpen(true), []);
+  const handleSearchClick = useCallback(() => navigateToTab(AppTab.EXPLORE), [navigateToTab]);
 
   if (isLoading) return (
     <div className="min-h-screen bg-background-dark">
@@ -151,7 +154,7 @@ const App: React.FC = () => {
         <Sidebar
           activeTab={activeTab}
           setActiveTab={navigateToTab}
-          onNotificationOpen={() => setIsNotificationOpen(true)}
+          onNotificationOpen={handleNotificationOpen}
         />
       )}
 
@@ -165,8 +168,8 @@ const App: React.FC = () => {
               setActiveTab={navigateToTab}
               canGoBack={location.pathname !== '/'}
               onBack={handleBack}
-              onNotificationOpen={() => setIsNotificationOpen(true)}
-              onSearchClick={() => navigateToTab(AppTab.EXPLORE)}
+              onNotificationOpen={handleNotificationOpen}
+              onSearchClick={handleSearchClick}
               pullY={pullY}
             />
 
