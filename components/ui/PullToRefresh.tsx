@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, animate, useMotionValue, MotionValue, useTransform } from 'framer-motion';
 import { RefreshCw } from 'lucide-react';
 import { soundService } from '../../services/soundService';
@@ -14,7 +14,21 @@ export const PullToRefresh: React.FC<PullToRefreshProps> = ({ onRefresh, childre
     const y = pullY || internalY;
     const [isRefreshing, setIsRefreshing] = useState(false);
     const [pullProgress, setPullProgress] = useState(0);
-    const [canDrag, setCanDrag] = useState(true);
+
+    // Refs for state that shouldn't trigger re-renders or effect re-runs
+    const canDrag = useRef(true);
+    const isRefreshingRef = useRef(false);
+    const onRefreshRef = useRef(onRefresh);
+
+    // Update onRefreshRef when prop changes
+    useEffect(() => {
+        onRefreshRef.current = onRefresh;
+    }, [onRefresh]);
+
+    // Keep isRefreshingRef in sync with state
+    useEffect(() => {
+        isRefreshingRef.current = isRefreshing;
+    }, [isRefreshing]);
 
     // iPhone-like constants
     const PULL_THRESHOLD = 80;
@@ -29,18 +43,22 @@ export const PullToRefresh: React.FC<PullToRefreshProps> = ({ onRefresh, childre
         if (!scrollParent) return;
 
         const handleScroll = () => {
-            setCanDrag(scrollParent.scrollTop <= 0);
+            canDrag.current = scrollParent.scrollTop <= 0;
         };
+
+        // Initial check
+        handleScroll();
 
         scrollParent.addEventListener('scroll', handleScroll, { passive: true });
         return () => scrollParent.removeEventListener('scroll', handleScroll);
     }, []);
 
-    const handleRelease = async () => {
+    const handleRelease = useCallback(async () => {
         const currentY = y.get();
 
         if (currentY >= PULL_THRESHOLD) {
             setIsRefreshing(true);
+            isRefreshingRef.current = true;
             soundService.playRefresh();
             animate(y, REFRESH_Y, {
                 type: 'spring',
@@ -49,9 +67,12 @@ export const PullToRefresh: React.FC<PullToRefreshProps> = ({ onRefresh, childre
             });
 
             try {
-                await onRefresh();
+                if (onRefreshRef.current) {
+                    await onRefreshRef.current();
+                }
             } finally {
                 setIsRefreshing(false);
+                isRefreshingRef.current = false;
                 animate(y, 0, {
                     type: 'spring',
                     stiffness: 300,
@@ -67,20 +88,20 @@ export const PullToRefresh: React.FC<PullToRefreshProps> = ({ onRefresh, childre
             });
             setPullProgress(0);
         }
-    };
+    }, [y, PULL_THRESHOLD, REFRESH_Y]);
 
     useEffect(() => {
         const el = containerRef.current;
         if (!el) return;
 
         const handleTouchStart = (e: TouchEvent) => {
-            if (!canDrag || isRefreshing) return;
+            if (!canDrag.current || isRefreshingRef.current) return;
             startY.current = e.touches[0].clientY;
             isActuallyDragging.current = false;
         };
 
         const handleTouchMove = (e: TouchEvent) => {
-            if (!canDrag || isRefreshing) return;
+            if (!canDrag.current || isRefreshingRef.current) return;
 
             const currentY = e.touches[0].clientY;
             const diff = currentY - startY.current;
@@ -117,7 +138,7 @@ export const PullToRefresh: React.FC<PullToRefreshProps> = ({ onRefresh, childre
             el.removeEventListener('touchmove', handleTouchMove);
             el.removeEventListener('touchend', handleTouchEnd);
         };
-    }, [canDrag, isRefreshing, y, PULL_THRESHOLD, onRefresh, handleRelease]);
+    }, [y, PULL_THRESHOLD, handleRelease]);
 
     return (
         <div ref={containerRef} className="relative w-full min-h-full">
