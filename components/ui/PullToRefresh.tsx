@@ -10,92 +10,104 @@ interface PullToRefreshProps {
 }
 
 export const PullToRefresh: React.FC<PullToRefreshProps> = ({ onRefresh, children, pullY }) => {
+    // 1. Stable values & refs
     const internalY = useMotionValue(0);
     const y = pullY || internalY;
-    const [isRefreshing, setIsRefreshing] = useState(false);
-    const [pullProgress, setPullProgress] = useState(0);
-    const [canDrag, setCanDrag] = useState(true);
 
-    // iPhone-like constants
     const PULL_THRESHOLD = 80;
     const REFRESH_Y = 60;
 
+    const [isRefreshing, setIsRefreshing] = useState(false);
+    const isRefreshingRef = useRef(false);
+    const canDragRef = useRef(true);
+    const onRefreshRef = useRef(onRefresh);
     const containerRef = useRef<HTMLDivElement>(null);
     const startY = useRef(0);
     const isActuallyDragging = useRef(false);
 
+    // Sync refs
     useEffect(() => {
-        const scrollParent = containerRef.current?.closest('.overflow-y-auto');
+        isRefreshingRef.current = isRefreshing;
+    }, [isRefreshing]);
+
+    useEffect(() => {
+        onRefreshRef.current = onRefresh;
+    }, [onRefresh]);
+
+    // Scroll listener (independent)
+    useEffect(() => {
+        const el = containerRef.current;
+        if (!el) return;
+        const scrollParent = el.closest('.overflow-y-auto');
         if (!scrollParent) return;
 
         const handleScroll = () => {
-            setCanDrag(scrollParent.scrollTop <= 0);
+            canDragRef.current = scrollParent.scrollTop <= 0;
         };
 
+        handleScroll();
         scrollParent.addEventListener('scroll', handleScroll, { passive: true });
         return () => scrollParent.removeEventListener('scroll', handleScroll);
     }, []);
 
+    // 4. Handle Release Logic
     const handleRelease = async () => {
         const currentY = y.get();
 
         if (currentY >= PULL_THRESHOLD) {
             setIsRefreshing(true);
             soundService.playRefresh();
-            animate(y, REFRESH_Y, {
-                type: 'spring',
-                stiffness: 300,
-                damping: 30,
-            });
+
+            // Animate to loading position
+            animate(y, REFRESH_Y, { type: 'spring', stiffness: 300, damping: 30 });
 
             try {
-                await onRefresh();
+                await onRefreshRef.current();
             } finally {
                 setIsRefreshing(false);
-                animate(y, 0, {
-                    type: 'spring',
-                    stiffness: 300,
-                    damping: 30,
-                });
-                setPullProgress(0);
+                // Animate back to top
+                animate(y, 0, { type: 'spring', stiffness: 300, damping: 30 });
             }
         } else {
-            animate(y, 0, {
-                type: 'spring',
-                stiffness: 300,
-                damping: 30,
-            });
-            setPullProgress(0);
+            // Spring back if not triggered
+            animate(y, 0, { type: 'spring', stiffness: 300, damping: 30 });
         }
     };
 
+    // Use a ref to store the latest handleRelease so we can call it from the event listener
+    // without including it in the dependency array (which would re-bind listeners).
+    const handleReleaseRef = useRef(handleRelease);
+    useEffect(() => {
+        handleReleaseRef.current = handleRelease;
+    });
+
+    // 5. Main Event Listeners (Bound ONCE)
     useEffect(() => {
         const el = containerRef.current;
         if (!el) return;
 
         const handleTouchStart = (e: TouchEvent) => {
-            if (!canDrag || isRefreshing) return;
+            if (!canDragRef.current || isRefreshingRef.current) return;
             startY.current = e.touches[0].clientY;
             isActuallyDragging.current = false;
         };
 
         const handleTouchMove = (e: TouchEvent) => {
-            if (!canDrag || isRefreshing) return;
+            if (!canDragRef.current || isRefreshingRef.current) return;
 
             const currentY = e.touches[0].clientY;
             const diff = currentY - startY.current;
 
-            // If we are pulling DOWN and at the top
             if (diff > 0) {
-                isActuallyDragging.current = true;
+                // If pulling down
+                if (e.cancelable) {
+                    e.preventDefault(); // Prevent native scroll
+                    isActuallyDragging.current = true;
 
-                // This is crucial: stop native overscroll to allow custom PTR
-                if (e.cancelable) e.preventDefault();
-
-                const resistance = 0.4;
-                const newY = diff * resistance;
-                y.set(newY);
-                setPullProgress(Math.min(1, newY / PULL_THRESHOLD));
+                    const resistance = 0.4;
+                    const newY = diff * resistance;
+                    y.set(newY);
+                }
             } else {
                 isActuallyDragging.current = false;
             }
@@ -103,7 +115,7 @@ export const PullToRefresh: React.FC<PullToRefreshProps> = ({ onRefresh, childre
 
         const handleTouchEnd = () => {
             if (isActuallyDragging.current) {
-                handleRelease();
+                handleReleaseRef.current();
             }
             isActuallyDragging.current = false;
         };
@@ -117,14 +129,20 @@ export const PullToRefresh: React.FC<PullToRefreshProps> = ({ onRefresh, childre
             el.removeEventListener('touchmove', handleTouchMove);
             el.removeEventListener('touchend', handleTouchEnd);
         };
-    }, [canDrag, isRefreshing, y, PULL_THRESHOLD, onRefresh, handleRelease]);
+    }, [y]); // Only depends on 'y' (which is stable)
+
+    // 6. Derived Animations
+    const pullProgress = useTransform(y, [0, PULL_THRESHOLD], [0, 1]);
+    const indicatorY = useTransform(y, [0, PULL_THRESHOLD], [-20, 30]);
+    // Clamp rotation to 0-540
+    const rotate = useTransform(pullProgress, [0, 1], [0, 540], { clamp: false });
 
     return (
         <div ref={containerRef} className="relative w-full min-h-full">
             {/* Pull Indicator */}
             <motion.div
                 style={{
-                    y: useTransform(y, [0, PULL_THRESHOLD], [-20, 30]),
+                    y: indicatorY,
                     opacity: pullProgress,
                     scale: pullProgress
                 }}
@@ -132,8 +150,9 @@ export const PullToRefresh: React.FC<PullToRefreshProps> = ({ onRefresh, childre
             >
                 <div className="bg-surface/80 backdrop-blur-xl rounded-full p-3 border border-outline/20 shadow-lg transition-colors">
                     <motion.div
-                        animate={isRefreshing ? { rotate: 360 } : { rotate: pullProgress * 540 }}
-                        transition={isRefreshing ? { repeat: Infinity, duration: 1, ease: "linear" } : { type: 'spring', damping: 15 }}
+                        style={{ rotate: isRefreshing ? undefined : rotate }}
+                        animate={isRefreshing ? { rotate: 360 } : undefined}
+                        transition={isRefreshing ? { repeat: Infinity, duration: 1, ease: "linear" } : undefined}
                     >
                         <RefreshCw size={24} className={isRefreshing ? 'text-primary' : 'text-primary/60'} />
                     </motion.div>
