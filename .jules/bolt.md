@@ -17,3 +17,7 @@
 ## 2024-05-23 - Code Splitting Routes with AnimatePresence
 **Learning:** Implementing code splitting (`React.lazy`) on `react-router-dom` routes wrapped in `AnimatePresence` requires careful handling. `AnimatePresence` relies on the direct child having a unique `key` to trigger exit animations. Since `Routes` handles the rendering, we must place the `key={location.pathname}` prop on `Routes` itself.
 **Action:** When combining `AnimatePresence`, `Routes`, and `Suspense`, ensure `Suspense` wraps `AnimatePresence` (or vice versa depending on desired loading behavior) and `Routes` is keyed. Use the `import().then(m => ({ default: m.NamedExport }))` pattern for lazy loading named exports.
+
+## 2025-02-09 - Scroll Event Thrashing & React State
+**Learning:** Components handling high-frequency manual gestures (like pull-to-refresh on scroll) can suffer from severe performance bottlenecks if React state (`useState`) is used to track rapid property changes (e.g., `canDrag`, `isRefreshing`). Updating state triggers full component re-renders and rebinds event listeners (if dependencies include the state), causing stutter and increased main thread overhead.
+**Action:** For internal tracking logic that does not directly dictate visual DOM updates on every tick, use `useRef` to hold mutable values. Accessing and mutating `.current` inside `useEffect` handlers allows logic to execute reliably without triggering rendering cycles. Also, extract static configuration constants outside the component body.
