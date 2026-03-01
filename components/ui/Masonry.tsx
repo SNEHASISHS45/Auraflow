@@ -22,26 +22,32 @@ export function Masonry<T extends { id: string | number }>({
 }: MasonryProps<T>) {
     const [currentCols, setCurrentCols] = React.useState(2);
 
+    // Create a stable dependency for columns object to prevent unnecessary layout recalculation and event listener recreation
+    const stableColumns = useMemo(() => {
+        return typeof columns === 'number' ? columns : JSON.parse(JSON.stringify(columns));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [typeof columns === 'number' ? columns : JSON.stringify(columns)]);
+
     React.useEffect(() => {
         const updateCols = () => {
             const width = window.innerWidth;
-            if (typeof columns === 'number') {
-                setCurrentCols(columns);
+            if (typeof stableColumns === 'number') {
+                setCurrentCols(stableColumns);
                 return;
             }
 
-            const breakpoints = Object.keys(columns)
+            const breakpoints = Object.keys(stableColumns)
                 .map(Number)
                 .sort((a, b) => b - a);
 
             const breakpoint = breakpoints.find(b => width >= b);
-            setCurrentCols(breakpoint ? columns[breakpoint] : 2);
+            setCurrentCols(breakpoint ? stableColumns[breakpoint] : 2);
         };
 
         updateCols();
         window.addEventListener('resize', updateCols);
         return () => window.removeEventListener('resize', updateCols);
-    }, [columns]);
+    }, [stableColumns]);
 
     // Distribute items into columns using shortest-column-first
     const columnData = useMemo(() => {
