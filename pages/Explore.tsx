@@ -51,6 +51,10 @@ const categoryImages: Record<string, string> = {
   'Abstract': 'https://images.pexels.com/photos/2110951/pexels-photo-2110951.jpeg?auto=compress&cs=tinysrgb&w=600',
 };
 
+// Extracted outside component to maintain stable reference and prevent Masonry recalculation on search input
+const categoriesList = Object.entries(categoryImages).map(([name, image]) => ({ name, image, id: name }));
+const categoryColumns = { 640: 2, 1024: 3 };
+
 export const Explore: React.FC<ExploreProps> = ({ onSelect }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState<WallpaperItem[]>([]);
@@ -417,9 +421,9 @@ export const Explore: React.FC<ExploreProps> = ({ onSelect }) => {
                 <h3 className="text-xs font-black uppercase tracking-widest text-on-surface">Browse Categories</h3>
               </div>
               <Masonry<{ name: string; image: string; id: string }>
-                items={Object.entries(categoryImages).map(([name, image]) => ({ name, image, id: name }))}
+                items={categoriesList}
                 gap={16}
-                columns={{ 640: 2, 1024: 3 }}
+                columns={categoryColumns}
                 renderItem={(item, idx) => (
                   <motion.div
                     key={item.name}
