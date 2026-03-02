@@ -51,7 +51,70 @@ const categoryImages: Record<string, string> = {
   'Abstract': 'https://images.pexels.com/photos/2110951/pexels-photo-2110951.jpeg?auto=compress&cs=tinysrgb&w=600',
 };
 
+
+
+// ⚡ Bolt: Extracting the list item into a memoized component prevents unnecessary
+// re-renders of the entire 24+ item search results list when the parent component
+// state changes (e.g. typing in the search bar or infinite scroll triggering).
+// We also use useMemo to cache the toWallpaper conversion to maintain prop stability.
+const SearchWallpaperCard = React.memo(({ item, index, onSelect }: { item: WallpaperItem; index: number; onSelect: (wp: Wallpaper) => void; }) => {
+  const wp = React.useMemo(() => toWallpaper(item), [item]);
+
+  const handleSelect = React.useCallback(() => {
+    soundService.playTap();
+    onSelect(wp);
+  }, [wp, onSelect]);
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 15 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ type: 'spring', stiffness: 300, damping: 30, delay: (index % 10) * 0.03 }}
+      onClick={handleSelect}
+    >
+      <div
+        className="pin-card"
+        style={{
+          backgroundColor: item.avgColor || '#1a1a1a',
+          aspectRatio: item.width && item.height ? `${item.width}/${item.height}` : '3/4'
+        }}
+      >
+        <img
+          src={item.thumbnailUrl}
+          className="w-full h-full object-cover"
+          alt={item.title}
+          loading="lazy"
+        />
+        <div className="pin-overlay" />
+        {item.type === 'video' && item.videoUrl && (
+          <div className="absolute top-3 left-3 size-7 bg-black/50 backdrop-blur-sm rounded-full flex items-center justify-center z-10">
+            <Play size={12} className="text-white fill-white ml-0.5" />
+          </div>
+        )}
+        {/* Source badge on hover */}
+        <div className="pin-actions absolute inset-0 z-10 p-3 flex flex-col justify-between">
+          <div className="flex justify-between items-start">
+            <span className={`px-3 py-1.5 rounded-full text-[9px] font-bold uppercase tracking-wider backdrop-blur-md border border-white/10 ${item.id.startsWith('wallhaven')
+              ? 'bg-primary/80 text-on-primary'
+              : 'bg-secondary/80 text-on-secondary'
+              }`}>
+              {item.id.startsWith('wallhaven') ? 'Wallhaven' : 'Pexels'}
+            </span>
+          </div>
+          <div />
+        </div>
+      </div>
+      {/* Always-visible metadata */}
+      <div className="pin-meta">
+        <h3 className="text-on-surface">{item.title}</h3>
+        <p className="text-on-surface-variant text-xs truncate">{item.author}</p>
+      </div>
+    </motion.div>
+  );
+});
+
 export const Explore: React.FC<ExploreProps> = ({ onSelect }) => {
+
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState<WallpaperItem[]>([]);
   const [isSearching, setIsSearching] = useState(false);
@@ -266,51 +329,7 @@ export const Explore: React.FC<ExploreProps> = ({ onSelect }) => {
                   items={searchResults}
                   gap={8}
                   renderItem={(item, i) => (
-                    <motion.div
-                      key={`${item.id}-${i}`}
-                      initial={{ opacity: 0, y: 15 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ type: 'spring', stiffness: 300, damping: 30, delay: (i % 10) * 0.03 }}
-                      onClick={() => { soundService.playTap(); onSelect(toWallpaper(item)); }}
-                    >
-                      <div
-                        className="pin-card"
-                        style={{
-                          backgroundColor: item.avgColor || '#1a1a1a',
-                          aspectRatio: item.width && item.height ? `${item.width}/${item.height}` : '3/4'
-                        }}
-                      >
-                        <img
-                          src={item.thumbnailUrl}
-                          className="w-full h-full object-cover"
-                          alt={item.title}
-                          loading="lazy"
-                        />
-                        <div className="pin-overlay" />
-                        {item.type === 'video' && item.videoUrl && (
-                          <div className="absolute top-3 left-3 size-7 bg-black/50 backdrop-blur-sm rounded-full flex items-center justify-center z-10">
-                            <Play size={12} className="text-white fill-white ml-0.5" />
-                          </div>
-                        )}
-                        {/* Source badge on hover */}
-                        <div className="pin-actions absolute inset-0 z-10 p-3 flex flex-col justify-between">
-                          <div className="flex justify-between items-start">
-                            <span className={`px-3 py-1.5 rounded-full text-[9px] font-bold uppercase tracking-wider backdrop-blur-md border border-white/10 ${item.id.startsWith('wallhaven')
-                              ? 'bg-primary/80 text-on-primary'
-                              : 'bg-secondary/80 text-on-secondary'
-                              }`}>
-                              {item.id.startsWith('wallhaven') ? 'Wallhaven' : 'Pexels'}
-                            </span>
-                          </div>
-                          <div />
-                        </div>
-                      </div>
-                      {/* Always-visible metadata */}
-                      <div className="pin-meta">
-                        <h3 className="text-on-surface">{item.title}</h3>
-                        <p className="text-on-surface-variant text-xs truncate">{item.author}</p>
-                      </div>
-                    </motion.div>
+                    <SearchWallpaperCard key={`${item.id}-${i}`} item={item} index={i} onSelect={onSelect} />
                   )}
                 />
 
