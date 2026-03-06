@@ -42,6 +42,10 @@ const popularCharacters = [
   'Demon Slayer', 'Attack on Titan', 'One Piece'
 ];
 
+const SKELETON_ITEMS = Array.from({ length: 10 }).map((_, i) => ({ id: i }));
+
+const CATEGORY_COLUMNS = { 640: 2, 1024: 3 };
+
 const categoryImages: Record<string, string> = {
   'Anime': 'https://images.pexels.com/photos/2832382/pexels-photo-2832382.jpeg?auto=compress&cs=tinysrgb&w=600',
   'Gaming': 'https://images.pexels.com/photos/3165335/pexels-photo-3165335.jpeg?auto=compress&cs=tinysrgb&w=600',
@@ -252,7 +256,7 @@ export const Explore: React.FC<ExploreProps> = ({ onSelect }) => {
 
             {isSearching && searchResults.length === 0 ? (
               <Masonry<{ id: number }>
-                items={Array.from({ length: 10 }).map((_, i) => ({ id: i }))}
+                items={SKELETON_ITEMS}
                 gap={8}
                 renderItem={(item) => (
                   <div key={item.id} className="rounded-2xl overflow-hidden">
@@ -419,7 +423,7 @@ export const Explore: React.FC<ExploreProps> = ({ onSelect }) => {
               <Masonry<{ name: string; image: string; id: string }>
                 items={Object.entries(categoryImages).map(([name, image]) => ({ name, image, id: name }))}
                 gap={16}
-                columns={{ 640: 2, 1024: 3 }}
+                columns={CATEGORY_COLUMNS}
                 renderItem={(item, idx) => (
                   <motion.div
                     key={item.name}
