@@ -36,6 +36,9 @@ interface UploadItem {
   height?: number;
 }
 
+// Performance Optimization: Extract object to maintain referential equality across renders in Masonry
+const UPLOAD_COLUMNS = { 640: 3, 1024: 5 };
+
 interface UploadProps {
   onUploadSuccess: (wp: Wallpaper) => void;
   currentUser: User | null;
@@ -387,7 +390,7 @@ export const Upload: React.FC<UploadProps> = ({ onUploadSuccess, currentUser, on
                 <Masonry<UploadItem>
                   items={uploadItems}
                   gap={16}
-                  columns={{ 640: 3, 1024: 5 }}
+                  columns={UPLOAD_COLUMNS}
                   renderItem={(item, i) => (
                     <motion.div
                       key={item.id}
