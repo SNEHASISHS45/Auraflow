@@ -6,6 +6,9 @@ interface SkeletonProps {
     className?: string;
 }
 
+// Performance Optimization: Extract skeleton array to module level to maintain referential equality and prevent re-renders in Masonry
+const SKELETON_ITEMS = Array.from({ length: 15 }).map((_, i) => ({ id: i }));
+
 export const Skeleton: React.FC<SkeletonProps> = ({ className = "" }) => {
     return (
         <div className={`skeleton rounded-lg ${className}`} />
@@ -58,7 +61,7 @@ export const ProfileSkeleton: React.FC = () => {
                 </div>
             </header>
             <Masonry<{ id: number }>
-                items={Array.from({ length: 15 }).map((_, i) => ({ id: i }))}
+                items={SKELETON_ITEMS}
                 gap={16}
                 renderItem={(item) => (
                     <div className="space-y-3">
