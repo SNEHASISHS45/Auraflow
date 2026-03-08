@@ -18,6 +18,8 @@ interface ProfileProps {
   onRefresh: () => void;
 }
 
+const SKELETON_ITEMS = Array.from({ length: 3 }).map((_, i) => ({ id: i }));
+
 export const Profile: React.FC<ProfileProps> = ({ currentUser, onUserUpdate, onSignOut, onSignInClick, onRefresh }) => {
   const [isEditing, setIsEditing] = useState(false);
   const [formData, setFormData] = useState<User | null>(currentUser);
@@ -158,7 +160,7 @@ export const Profile: React.FC<ProfileProps> = ({ currentUser, onUserUpdate, onS
           <div className="w-full">
             {loading ? (
               <Masonry<{ id: number }>
-                items={Array.from({ length: 3 }).map((_, i) => ({ id: i }))}
+                items={SKELETON_ITEMS}
                 gap={8}
                 renderItem={(item) => (
                   <WallpaperSkeleton key={item.id} />
