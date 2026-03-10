@@ -51,6 +51,8 @@ const categoryImages: Record<string, string> = {
   'Abstract': 'https://images.pexels.com/photos/2110951/pexels-photo-2110951.jpeg?auto=compress&cs=tinysrgb&w=600',
 };
 
+const categoryColumns = { 640: 2, 1024: 3 };
+
 export const Explore: React.FC<ExploreProps> = ({ onSelect }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState<WallpaperItem[]>([]);
@@ -419,7 +421,7 @@ export const Explore: React.FC<ExploreProps> = ({ onSelect }) => {
               <Masonry<{ name: string; image: string; id: string }>
                 items={Object.entries(categoryImages).map(([name, image]) => ({ name, image, id: name }))}
                 gap={16}
-                columns={{ 640: 2, 1024: 3 }}
+                columns={categoryColumns}
                 renderItem={(item, idx) => (
                   <motion.div
                     key={item.name}
