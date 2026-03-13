@@ -17,3 +17,7 @@
 ## 2024-05-23 - Code Splitting Routes with AnimatePresence
 **Learning:** Implementing code splitting (`React.lazy`) on `react-router-dom` routes wrapped in `AnimatePresence` requires careful handling. `AnimatePresence` relies on the direct child having a unique `key` to trigger exit animations. Since `Routes` handles the rendering, we must place the `key={location.pathname}` prop on `Routes` itself.
 **Action:** When combining `AnimatePresence`, `Routes`, and `Suspense`, ensure `Suspense` wraps `AnimatePresence` (or vice versa depending on desired loading behavior) and `Routes` is keyed. Use the `import().then(m => ({ default: m.NamedExport }))` pattern for lazy loading named exports.
+
+## 2026-03-13 - Extracting Static Arrays & Objects
+**Learning:** Initializing static arrays or objects directly within a component's render or prop assignment (e.g., `items={Array.from(...)}` or `columns={{ 640: 2, ... }}`) causes reference inequality on every render. For expensive components like `Masonry` that perform heavy layout calculations, this leads to unnecessary re-renders and degrades performance.
+**Action:** Always extract static data structures into module-level constants outside the React component. Use `JSON.stringify(props)` inside a `useEffect` dependency array when the component accepts potentially unstable object props, like configuration objects, to prevent infinite loops or event thrashing.
