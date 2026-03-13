@@ -42,6 +42,20 @@ const popularCharacters = [
   'Demon Slayer', 'Attack on Titan', 'One Piece'
 ];
 
+const SKELETON_ITEMS = Array.from({ length: 10 }).map((_, i) => ({ id: i }));
+const EXPLORE_COLUMNS = { 640: 2, 1024: 3 };
+
+const CATEGORY_ITEMS = Object.entries({
+  'Anime': 'https://images.pexels.com/photos/2832382/pexels-photo-2832382.jpeg?auto=compress&cs=tinysrgb&w=600',
+  'Gaming': 'https://images.pexels.com/photos/3165335/pexels-photo-3165335.jpeg?auto=compress&cs=tinysrgb&w=600',
+  'Minimal': 'https://images.pexels.com/photos/1762851/pexels-photo-1762851.jpeg?auto=compress&cs=tinysrgb&w=600',
+  'Nature': 'https://images.pexels.com/photos/15286/pexels-photo.jpg?auto=compress&cs=tinysrgb&w=600',
+  'Cars': 'https://images.pexels.com/photos/378271/pexels-photo-378271.jpeg?auto=compress&cs=tinysrgb&w=600',
+  'Space': 'https://images.pexels.com/photos/2098428/pexels-photo-2098428.jpeg?auto=compress&cs=tinysrgb&w=600',
+  'City': 'https://images.pexels.com/photos/373912/pexels-photo-373912.jpeg?auto=compress&cs=tinysrgb&w=600',
+  'Abstract': 'https://images.pexels.com/photos/2860804/pexels-photo-2860804.jpeg?auto=compress&cs=tinysrgb&w=600'
+}).map(([name, image]) => ({ name, image, id: name }));
+
 const categoryImages: Record<string, string> = {
   'Anime': 'https://images.pexels.com/photos/2832382/pexels-photo-2832382.jpeg?auto=compress&cs=tinysrgb&w=600',
   'Gaming': 'https://images.pexels.com/photos/3165335/pexels-photo-3165335.jpeg?auto=compress&cs=tinysrgb&w=600',
@@ -252,7 +266,7 @@ export const Explore: React.FC<ExploreProps> = ({ onSelect }) => {
 
             {isSearching && searchResults.length === 0 ? (
               <Masonry<{ id: number }>
-                items={Array.from({ length: 10 }).map((_, i) => ({ id: i }))}
+                items={SKELETON_ITEMS}
                 gap={8}
                 renderItem={(item) => (
                   <div key={item.id} className="rounded-2xl overflow-hidden">
@@ -417,9 +431,9 @@ export const Explore: React.FC<ExploreProps> = ({ onSelect }) => {
                 <h3 className="text-xs font-black uppercase tracking-widest text-on-surface">Browse Categories</h3>
               </div>
               <Masonry<{ name: string; image: string; id: string }>
-                items={Object.entries(categoryImages).map(([name, image]) => ({ name, image, id: name }))}
+                items={CATEGORY_ITEMS}
                 gap={16}
-                columns={{ 640: 2, 1024: 3 }}
+                columns={EXPLORE_COLUMNS}
                 renderItem={(item, idx) => (
                   <motion.div
                     key={item.name}
