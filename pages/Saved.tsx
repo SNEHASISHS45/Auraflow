@@ -15,6 +15,43 @@ interface SavedProps {
   wallpapers: Wallpaper[];
 }
 
+// ⚡ Bolt Optimization: Memoized WallpaperCard component to prevent referential equality break when mapping list items
+const WallpaperCard = React.memo(({
+  wp,
+  onSelect
+}: {
+  wp: Wallpaper;
+  onSelect: (wp: Wallpaper) => void;
+}) => {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ type: 'spring', stiffness: 300, damping: 30 }}
+      onClick={() => { soundService.playTap(); onSelect(wp); }}
+    >
+      <div
+        className="pin-card"
+        style={{
+          aspectRatio: wp.width && wp.height ? `${wp.width}/${wp.height}` : '3/4'
+        }}
+      >
+        <img
+          src={wp.url}
+          className="w-full h-full object-cover"
+          alt={wp.title}
+          loading="lazy"
+        />
+        <div className="pin-overlay" />
+      </div>
+      <div className="pin-meta">
+        <h3 className="text-on-surface">{wp.title}</h3>
+        <p className="text-on-surface-variant text-xs truncate">{wp.author}</p>
+      </div>
+    </motion.div>
+  );
+});
+
 export const Saved: React.FC<SavedProps> = ({ onSelect, savedIds, wallpapers }) => {
   const savedItems = useMemo(() => {
     return wallpapers.filter(wp => savedIds.includes(wp.id));
@@ -39,32 +76,11 @@ export const Saved: React.FC<SavedProps> = ({ onSelect, savedIds, wallpapers }) 
           items={savedItems}
           gap={8}
           renderItem={(wp) => (
-            <motion.div
+            <WallpaperCard
               key={wp.id}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-              onClick={() => { soundService.playTap(); onSelect(wp); }}
-            >
-              <div
-                className="pin-card"
-                style={{
-                  aspectRatio: wp.width && wp.height ? `${wp.width}/${wp.height}` : '3/4'
-                }}
-              >
-                <img
-                  src={wp.url}
-                  className="w-full h-full object-cover"
-                  alt={wp.title}
-                  loading="lazy"
-                />
-                <div className="pin-overlay" />
-              </div>
-              <div className="pin-meta">
-                <h3 className="text-on-surface">{wp.title}</h3>
-                <p className="text-on-surface-variant text-xs truncate">{wp.author}</p>
-              </div>
-            </motion.div>
+              wp={wp}
+              onSelect={onSelect}
+            />
           )}
         />
       ) : (

@@ -34,6 +34,52 @@ const toWallpaper = (item: WallpaperItem): Wallpaper => ({
     height: item.height
 });
 
+// ⚡ Bolt Optimization: Memoized WallpaperCard component to prevent referential equality break when mapping list items
+const WallpaperCard = React.memo(({
+  item,
+  index,
+  onSelect
+}: {
+  item: WallpaperItem;
+  index: number;
+  onSelect: (wp: Wallpaper) => void;
+}) => {
+  const wp = React.useMemo(() => toWallpaper(item), [item]);
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, scale: 0.9, y: 20 }}
+      animate={{ opacity: 1, scale: 1, y: 0 }}
+      transition={{ type: 'spring', stiffness: 300, damping: 25, delay: (index % 10) * 0.03 }}
+      onClick={() => { soundService.playTap(); onSelect(wp); }}
+      className="rounded-3xl overflow-hidden cursor-pointer group relative border border-outline/10 transition-all hover:border-primary/30 shadow-1 hover:shadow-3"
+      style={{
+        backgroundColor: item.avgColor || '#1a1a1a',
+        aspectRatio: item.width && item.height ? `${item.width}/${item.height}` : '3/4'
+      }}
+    >
+      <img
+        src={item.thumbnailUrl}
+        className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110"
+        alt={item.title}
+        loading="lazy"
+      />
+      {item.type === 'video' && item.videoUrl && (
+        <div className="absolute top-4 right-4 size-8 bg-surface/60 backdrop-blur-md rounded-full flex items-center justify-center border border-outline/20">
+          <Play size={12} className="text-on-surface fill-on-surface ml-0.5" />
+        </div>
+      )}
+      <div className={`absolute top-4 left-4 px-2.5 py-1 rounded-full text-[9px] font-black uppercase tracking-widest backdrop-blur-md border border-white/10 ${item.id.startsWith('wallhaven') ? 'bg-primary/80 text-on-primary' : 'bg-secondary/80 text-on-secondary'}`}>
+        {item.id.startsWith('wallhaven') ? 'Wallhaven' : 'Pexels'}
+      </div>
+      <div className="absolute inset-0 bg-gradient-to-t from-surface/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+      <div className="absolute bottom-4 left-4 right-4 opacity-0 group-hover:opacity-100 transition-all translate-y-2 group-hover:translate-y-0">
+        <p className="text-on-surface text-[10px] font-black uppercase tracking-widest truncate">{item.author}</p>
+      </div>
+    </motion.div>
+  );
+});
+
 export const Lens: React.FC<LensProps> = ({ onSelect }) => {
     const navigate = useNavigate();
     const [state, setState] = useState<LensState>('capture');
@@ -359,37 +405,12 @@ export const Lens: React.FC<LensProps> = ({ onSelect }) => {
                                     items={results}
                                     gap={16}
                                     renderItem={(item, i) => (
-                                        <motion.div
+                                        <WallpaperCard
                                             key={`${item.id}-${i}`}
-                                            initial={{ opacity: 0, scale: 0.9, y: 20 }}
-                                            animate={{ opacity: 1, scale: 1, y: 0 }}
-                                            transition={{ type: 'spring', stiffness: 300, damping: 25, delay: (i % 10) * 0.03 }}
-                                            onClick={() => { soundService.playTap(); onSelect(toWallpaper(item)); }}
-                                            className="rounded-3xl overflow-hidden cursor-pointer group relative border border-outline/10 transition-all hover:border-primary/30 shadow-1 hover:shadow-3"
-                                            style={{
-                                                backgroundColor: item.avgColor || '#1a1a1a',
-                                                aspectRatio: item.width && item.height ? `${item.width}/${item.height}` : '3/4'
-                                            }}
-                                        >
-                                            <img
-                                                src={item.thumbnailUrl}
-                                                className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110"
-                                                alt={item.title}
-                                                loading="lazy"
-                                            />
-                                            {item.type === 'video' && item.videoUrl && (
-                                                <div className="absolute top-4 right-4 size-8 bg-surface/60 backdrop-blur-md rounded-full flex items-center justify-center border border-outline/20">
-                                                    <Play size={12} className="text-on-surface fill-on-surface ml-0.5" />
-                                                </div>
-                                            )}
-                                            <div className={`absolute top-4 left-4 px-2.5 py-1 rounded-full text-[9px] font-black uppercase tracking-widest backdrop-blur-md border border-white/10 ${item.id.startsWith('wallhaven') ? 'bg-primary/80 text-on-primary' : 'bg-secondary/80 text-on-secondary'}`}>
-                                                {item.id.startsWith('wallhaven') ? 'Wallhaven' : 'Pexels'}
-                                            </div>
-                                            <div className="absolute inset-0 bg-gradient-to-t from-surface/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
-                                            <div className="absolute bottom-4 left-4 right-4 opacity-0 group-hover:opacity-100 transition-all translate-y-2 group-hover:translate-y-0">
-                                                <p className="text-on-surface text-[10px] font-black uppercase tracking-widest truncate">{item.author}</p>
-                                            </div>
-                                        </motion.div>
+                                            item={item}
+                                            index={i}
+                                            onSelect={onSelect}
+                                        />
                                     )}
                                 />
                             ) : (
