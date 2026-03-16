@@ -17,3 +17,6 @@
 ## 2024-05-23 - Code Splitting Routes with AnimatePresence
 **Learning:** Implementing code splitting (`React.lazy`) on `react-router-dom` routes wrapped in `AnimatePresence` requires careful handling. `AnimatePresence` relies on the direct child having a unique `key` to trigger exit animations. Since `Routes` handles the rendering, we must place the `key={location.pathname}` prop on `Routes` itself.
 **Action:** When combining `AnimatePresence`, `Routes`, and `Suspense`, ensure `Suspense` wraps `AnimatePresence` (or vice versa depending on desired loading behavior) and `Routes` is keyed. Use the `import().then(m => ({ default: m.NamedExport }))` pattern for lazy loading named exports.
+## 2026-03-16 - PullToRefresh performance drop
+**Learning:** High frequency React state updates in touch/scroll handlers (e.g., setPullProgress(diff)) trigger a full component tree re-render on every frame.
+**Action:** Use Framer Motion's `useTransform` bound directly to `style` to interpolate gesture values outside the React render cycle, significantly improving smoothness.
