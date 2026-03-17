@@ -8,6 +8,10 @@ interface MasonryProps<T> {
     className?: string;
 }
 
+// ⚡ Bolt: Extract object literal to constant to maintain referential equality
+// Prevents dependency array thrashing and unnecessary re-renders in useEffect
+const DEFAULT_COLUMNS = { 0: 2, 640: 2, 768: 3, 1024: 4, 1280: 5, 1536: 6 };
+
 /**
  * Pinterest Mercury-style Masonry component.
  * Uses the "Shortest Column First" algorithm to distribute items across columns
@@ -16,7 +20,7 @@ interface MasonryProps<T> {
 export function Masonry<T extends { id: string | number }>({
     items,
     renderItem,
-    columns = { 0: 2, 640: 2, 768: 3, 1024: 4, 1280: 5, 1536: 6 },
+    columns = DEFAULT_COLUMNS,
     gap = 8,
     className = ""
 }: MasonryProps<T>) {
