@@ -267,7 +267,11 @@ export const Explore: React.FC<ExploreProps> = ({ onSelect }) => {
                   gap={8}
                   renderItem={(item, i) => (
                     <motion.div
-                      key={`${item.id}-${i}`}
+                      // ⚡ Bolt Performance Optimization:
+                      // Using only the unique item.id prevents unnecessary remounts
+                      // when the items array is prepended or reordered (e.g., infinite scroll
+                      // or Masonry column recalculation), avoiding expensive re-renders and layout thrashing.
+                      key={item.id}
                       initial={{ opacity: 0, y: 15 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ type: 'spring', stiffness: 300, damping: 30, delay: (i % 10) * 0.03 }}
