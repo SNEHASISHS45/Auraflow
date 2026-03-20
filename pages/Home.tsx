@@ -16,6 +16,9 @@ interface HomeProps {
   onSearchClick?: () => void;
 }
 
+// Optimization: module-level constant to prevent referential inequality
+const SKELETON_ITEMS = Array.from({ length: 10 }).map((_, i) => ({ id: i }));
+
 // Convert Pexels item to Wallpaper type
 const toWallpaper = (item: WallpaperItem): Wallpaper => ({
   id: item.id,
@@ -288,7 +291,7 @@ export const Home: React.FC<HomeProps> = ({ onSelect, likedIds, onLike, customWa
       {/* Masonry Loading Skeleton */}
       {loading && allItems.length === 0 && (
         <Masonry<{ id: number }>
-          items={Array.from({ length: 10 }).map((_, i) => ({ id: i }))}
+          items={SKELETON_ITEMS}
           gap={8}
           renderItem={(item) => (
             <div key={item.id} className="space-y-3">
