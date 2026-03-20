@@ -10,6 +10,9 @@ import { UserIcon, EyeIcon, EyeOffIcon, EditIcon, TrashIcon, ChevronRightIcon, L
 import { Masonry } from '../components/ui/Masonry';
 import { WallpaperItem } from '../services/pexelsService';
 
+// Optimization: module-level constant to prevent referential inequality
+const SKELETON_ITEMS = Array.from({ length: 3 }).map((_, i) => ({ id: i }));
+
 interface ProfileProps {
   currentUser: User | null;
   onUserUpdate: (user: User) => void;
@@ -158,7 +161,7 @@ export const Profile: React.FC<ProfileProps> = ({ currentUser, onUserUpdate, onS
           <div className="w-full">
             {loading ? (
               <Masonry<{ id: number }>
-                items={Array.from({ length: 3 }).map((_, i) => ({ id: i }))}
+                items={SKELETON_ITEMS}
                 gap={8}
                 renderItem={(item) => (
                   <WallpaperSkeleton key={item.id} />
