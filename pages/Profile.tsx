@@ -27,6 +27,8 @@ export const Profile: React.FC<ProfileProps> = ({ currentUser, onUserUpdate, onS
   const [editingItem, setEditingItem] = useState<any>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  const loadingItems = React.useMemo(() => Array.from({ length: 3 }).map((_, i) => ({ id: i })), []);
+
   const fetchWallpapers = async () => {
     if (currentUser) {
       setLoading(true);
@@ -158,7 +160,7 @@ export const Profile: React.FC<ProfileProps> = ({ currentUser, onUserUpdate, onS
           <div className="w-full">
             {loading ? (
               <Masonry<{ id: number }>
-                items={Array.from({ length: 3 }).map((_, i) => ({ id: i }))}
+                items={loadingItems}
                 gap={8}
                 renderItem={(item) => (
                   <WallpaperSkeleton key={item.id} />
