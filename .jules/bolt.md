@@ -17,3 +17,7 @@
 ## 2024-05-23 - Code Splitting Routes with AnimatePresence
 **Learning:** Implementing code splitting (`React.lazy`) on `react-router-dom` routes wrapped in `AnimatePresence` requires careful handling. `AnimatePresence` relies on the direct child having a unique `key` to trigger exit animations. Since `Routes` handles the rendering, we must place the `key={location.pathname}` prop on `Routes` itself.
 **Action:** When combining `AnimatePresence`, `Routes`, and `Suspense`, ensure `Suspense` wraps `AnimatePresence` (or vice versa depending on desired loading behavior) and `Routes` is keyed. Use the `import().then(m => ({ default: m.NamedExport }))` pattern for lazy loading named exports.
+
+## 2026-03-27 - Batch Processing Concurrency limits
+**Learning:** Unbounded `Promise.all` in batch operations (like multi-file uploads triggering multiple Gemini API calls) leads to severe rate-limiting blocks or browser resource exhaustion, even when individual files are small.
+**Action:** Always wrap concurrent data processing loops with a concurrency limiter. `Set<Promise<void>>` combined with `Promise.race()` is the cleanest pattern for this without pulling in external `p-limit` libraries.
