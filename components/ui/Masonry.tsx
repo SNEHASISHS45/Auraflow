@@ -13,10 +13,16 @@ interface MasonryProps<T> {
  * Uses the "Shortest Column First" algorithm to distribute items across columns
  * with tight spacing and responsive breakpoints matching Pinterest's layout.
  */
+// Optimization: Extracted inline object default prop to a module-level constant
+// to maintain referential equality across renders. This prevents the `useEffect`
+// hook from tearing down and re-binding the `resize` event listener on every
+// render when the default columns prop is used.
+const DEFAULT_COLUMNS = { 0: 2, 640: 2, 768: 3, 1024: 4, 1280: 5, 1536: 6 };
+
 export function Masonry<T extends { id: string | number }>({
     items,
     renderItem,
-    columns = { 0: 2, 640: 2, 768: 3, 1024: 4, 1280: 5, 1536: 6 },
+    columns = DEFAULT_COLUMNS,
     gap = 8,
     className = ""
 }: MasonryProps<T>) {
