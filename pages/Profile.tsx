@@ -10,6 +10,11 @@ import { UserIcon, EyeIcon, EyeOffIcon, EditIcon, TrashIcon, ChevronRightIcon, L
 import { Masonry } from '../components/ui/Masonry';
 import { WallpaperItem } from '../services/pexelsService';
 
+// ⚡ Bolt Optimization: Extracted skeleton array to module scope to maintain referential equality.
+// Prevents the Masonry component's expensive "Shortest Column First" layout algorithm
+// from recalculating its columnData useMemo on every re-render of the Profile component.
+const SKELETON_ITEMS = Array.from({ length: 3 }).map((_, i) => ({ id: i }));
+
 interface ProfileProps {
   currentUser: User | null;
   onUserUpdate: (user: User) => void;
@@ -158,7 +163,7 @@ export const Profile: React.FC<ProfileProps> = ({ currentUser, onUserUpdate, onS
           <div className="w-full">
             {loading ? (
               <Masonry<{ id: number }>
-                items={Array.from({ length: 3 }).map((_, i) => ({ id: i }))}
+                items={SKELETON_ITEMS}
                 gap={8}
                 renderItem={(item) => (
                   <WallpaperSkeleton key={item.id} />
