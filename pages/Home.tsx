@@ -8,6 +8,11 @@ import { Skeleton } from '../components/Skeleton';
 import { Play } from 'lucide-react';
 import { Masonry } from '../components/ui/Masonry';
 
+// ⚡ Bolt Optimization: Extracted skeleton array to module scope to maintain referential equality.
+// Prevents the Masonry component's expensive "Shortest Column First" layout algorithm
+// from recalculating its columnData useMemo on every re-render of the Home component.
+const SKELETON_ITEMS = Array.from({ length: 10 }).map((_, i) => ({ id: i }));
+
 interface HomeProps {
   onSelect: (w: Wallpaper) => void;
   likedIds: string[];
@@ -288,7 +293,7 @@ export const Home: React.FC<HomeProps> = ({ onSelect, likedIds, onLike, customWa
       {/* Masonry Loading Skeleton */}
       {loading && allItems.length === 0 && (
         <Masonry<{ id: number }>
-          items={Array.from({ length: 10 }).map((_, i) => ({ id: i }))}
+          items={SKELETON_ITEMS}
           gap={8}
           renderItem={(item) => (
             <div key={item.id} className="space-y-3">
