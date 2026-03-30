@@ -3,8 +3,6 @@ import React, { useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { Wallpaper } from '../types';
 import { soundService } from '../services/soundService';
-import { Skeleton } from '../components/Skeleton';
-import { useState } from 'react';
 import { AnimateIcon } from '../components/ui/AnimateIcon';
 import { BookmarkIcon } from '../components/ui/Icons';
 import { Masonry } from '../components/ui/Masonry';
@@ -17,7 +15,10 @@ interface SavedProps {
 
 export const Saved: React.FC<SavedProps> = ({ onSelect, savedIds, wallpapers }) => {
   const savedItems = useMemo(() => {
-    return wallpapers.filter(wp => savedIds.includes(wp.id));
+    // ⚡ Bolt: Convert array to Set for O(1) lookup time during filtering.
+    // Changes time complexity from O(N*M) to O(N + M).
+    const savedIdsSet = new Set(savedIds);
+    return wallpapers.filter(wp => savedIdsSet.has(wp.id));
   }, [savedIds, wallpapers]);
 
   return (
