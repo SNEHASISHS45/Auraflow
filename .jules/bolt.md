@@ -17,3 +17,7 @@
 ## 2024-05-23 - Code Splitting Routes with AnimatePresence
 **Learning:** Implementing code splitting (`React.lazy`) on `react-router-dom` routes wrapped in `AnimatePresence` requires careful handling. `AnimatePresence` relies on the direct child having a unique `key` to trigger exit animations. Since `Routes` handles the rendering, we must place the `key={location.pathname}` prop on `Routes` itself.
 **Action:** When combining `AnimatePresence`, `Routes`, and `Suspense`, ensure `Suspense` wraps `AnimatePresence` (or vice versa depending on desired loading behavior) and `Routes` is keyed. Use the `import().then(m => ({ default: m.NamedExport }))` pattern for lazy loading named exports.
+
+## 2026-02-13 - O(N*M) Array Filtering in Render Path
+**Learning:** Found a performance bottleneck in `pages/Saved.tsx` where filtering a list (`wallpapers.filter`) using `Array.includes` inside a `useMemo` resulted in $O(N \times M)$ complexity, degrading performance for users with many saved items.
+**Action:** Always convert reference arrays to a `Set` for $O(1)$ lookups when performing membership checks within loops or array filter operations in React components to bring complexity down to $O(N)$.
