@@ -17,3 +17,7 @@
 ## 2024-05-23 - Code Splitting Routes with AnimatePresence
 **Learning:** Implementing code splitting (`React.lazy`) on `react-router-dom` routes wrapped in `AnimatePresence` requires careful handling. `AnimatePresence` relies on the direct child having a unique `key` to trigger exit animations. Since `Routes` handles the rendering, we must place the `key={location.pathname}` prop on `Routes` itself.
 **Action:** When combining `AnimatePresence`, `Routes`, and `Suspense`, ensure `Suspense` wraps `AnimatePresence` (or vice versa depending on desired loading behavior) and `Routes` is keyed. Use the `import().then(m => ({ default: m.NamedExport }))` pattern for lazy loading named exports.
+
+## 2024-05-23 - Masonry Grid Optimizations
+**Learning:** Passing inline object literals (e.g. `columns={{ 640: 2, 1024: 3 }}`) to layout-heavy components like `Masonry` forces expensive recalculations on every render due to referential inequality. Additionally, using `key=\`\${item.id}-\${index}\`` in loops causes unmounting/remounting of child components when the list order changes.
+**Action:** Extract object literal props to module-level constants to preserve referential equality. Always use stable, unique IDs (e.g., `key={item.id}`) for list items, especially in layout-heavy or animated grid components.
