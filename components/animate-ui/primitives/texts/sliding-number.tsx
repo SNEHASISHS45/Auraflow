@@ -18,6 +18,7 @@ import {
 } from '@/hooks/use-is-in-view';
 
 type SlidingNumberRollerProps = {
+  key?: React.Key;
   prevValue: number;
   value: number;
   place: number;
@@ -74,6 +75,7 @@ function SlidingNumberRoller({
 }
 
 type SlidingNumberDisplayProps = {
+  key?: React.Key;
   motionValue: MotionValue<number>;
   number: number;
   height: number;
