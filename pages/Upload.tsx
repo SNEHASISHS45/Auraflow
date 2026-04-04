@@ -44,6 +44,8 @@ interface UploadProps {
 
 type StudioMode = 'choice' | 'upload' | 'ai-lab' | 'analyzing' | 'metadata' | 'publishing';
 
+const PUBLISH_COLUMNS = { 640: 3, 1024: 5 };
+
 export const Upload: React.FC<UploadProps> = ({ onUploadSuccess, currentUser, onAuthRequired }) => {
   const navigate = useNavigate();
   const [mode, setMode] = useState<StudioMode>('choice');
@@ -387,7 +389,7 @@ export const Upload: React.FC<UploadProps> = ({ onUploadSuccess, currentUser, on
                 <Masonry<UploadItem>
                   items={uploadItems}
                   gap={16}
-                  columns={{ 640: 3, 1024: 5 }}
+                  columns={PUBLISH_COLUMNS}
                   renderItem={(item, i) => (
                     <motion.div
                       key={item.id}
