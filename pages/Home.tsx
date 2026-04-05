@@ -158,6 +158,9 @@ export const Home: React.FC<HomeProps> = ({ onSelect, likedIds, onLike, customWa
 
   const categories = ['Curated', 'Live', 'Anime', 'Gaming', 'Nature', 'Abstract', 'Minimal', 'Dark', 'Space', 'City'];
 
+  // Convert likedIds to a Set for O(1) lookups during render
+  const likedIdsSet = useMemo(() => new Set(likedIds), [likedIds]);
+
   // Fetch wallpapers from Pexels or Wallhaven
   const fetchWallpapers = async (category: string, pageNum: number, append: boolean = false) => {
     setLoading(true);
@@ -246,6 +249,10 @@ export const Home: React.FC<HomeProps> = ({ onSelect, likedIds, onLike, customWa
     videoUrl: wp.videoUrl
   })), [customWallpapers]);
 
+  // Cache the skeleton items array outside the component to prevent Masonry from recalculating its
+  // layout due to an inline Array.from referential change on every render during loading.
+  const SKELETON_ITEMS = useMemo(() => Array.from({ length: 10 }).map((_, i) => ({ id: i })), []);
+
   // Filter items based on selected category
   const allItems = useMemo(() => {
     if (selectedCategory === 'Curated') {
@@ -288,7 +295,7 @@ export const Home: React.FC<HomeProps> = ({ onSelect, likedIds, onLike, customWa
       {/* Masonry Loading Skeleton */}
       {loading && allItems.length === 0 && (
         <Masonry<{ id: number }>
-          items={Array.from({ length: 10 }).map((_, i) => ({ id: i }))}
+          items={SKELETON_ITEMS}
           gap={8}
           renderItem={(item) => (
             <div key={item.id} className="space-y-3">
@@ -317,7 +324,7 @@ export const Home: React.FC<HomeProps> = ({ onSelect, likedIds, onLike, customWa
               index={idx}
               onSelect={onSelect}
               onLike={toggleLike}
-              isLiked={likedIds.includes(item.id)}
+              isLiked={likedIdsSet.has(item.id)}
             />
           )}
         />
