@@ -360,7 +360,10 @@ export const Lens: React.FC<LensProps> = ({ onSelect }) => {
                                     gap={16}
                                     renderItem={(item, i) => (
                                         <motion.div
-                                            key={`${item.id}-${i}`}
+                                            // ⚡ Bolt Performance Optimization:
+                                            // Using only the unique item ID instead of concatenating with the index
+                                            // prevents unnecessary remounts and layout thrashing during prepends or reorders
+                                            key={item.id}
                                             initial={{ opacity: 0, scale: 0.9, y: 20 }}
                                             animate={{ opacity: 1, scale: 1, y: 0 }}
                                             transition={{ type: 'spring', stiffness: 300, damping: 25, delay: (i % 10) * 0.03 }}
