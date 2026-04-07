@@ -13,10 +13,12 @@ interface MasonryProps<T> {
  * Uses the "Shortest Column First" algorithm to distribute items across columns
  * with tight spacing and responsive breakpoints matching Pinterest's layout.
  */
+const DEFAULT_COLUMNS = { 0: 2, 640: 2, 768: 3, 1024: 4, 1280: 5, 1536: 6 };
+
 export function Masonry<T extends { id: string | number }>({
     items,
     renderItem,
-    columns = { 0: 2, 640: 2, 768: 3, 1024: 4, 1280: 5, 1536: 6 },
+    columns = DEFAULT_COLUMNS,
     gap = 8,
     className = ""
 }: MasonryProps<T>) {

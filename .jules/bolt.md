@@ -17,3 +17,7 @@
 ## 2024-05-23 - Code Splitting Routes with AnimatePresence
 **Learning:** Implementing code splitting (`React.lazy`) on `react-router-dom` routes wrapped in `AnimatePresence` requires careful handling. `AnimatePresence` relies on the direct child having a unique `key` to trigger exit animations. Since `Routes` handles the rendering, we must place the `key={location.pathname}` prop on `Routes` itself.
 **Action:** When combining `AnimatePresence`, `Routes`, and `Suspense`, ensure `Suspense` wraps `AnimatePresence` (or vice versa depending on desired loading behavior) and `Routes` is keyed. Use the `import().then(m => ({ default: m.NamedExport }))` pattern for lazy loading named exports.
+
+## 2026-02-10 - Masonry Component Optimization
+**Learning:** The `Masonry` component in this codebase recalculates its expensive layout algorithm (`useMemo`) whenever its `items` or `columns` prop references change. Passing inline arrays (e.g., `Array.from({ length: 10 })`) or object literals (e.g., `columns={{ 640: 2 }}`) breaks referential equality, causing severe performance degradation through unnecessary recalculations on every render.
+**Action:** Always extract static array or object props for `Masonry` (and similar components with expensive effects/memos relying on object identity) into module-level constants outside the component.
