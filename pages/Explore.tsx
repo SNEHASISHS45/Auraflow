@@ -51,6 +51,12 @@ const categoryImages: Record<string, string> = {
   'Abstract': 'https://images.pexels.com/photos/2110951/pexels-photo-2110951.jpeg?auto=compress&cs=tinysrgb&w=600',
 };
 
+// Extracted outside component to prevent expensive Masonry recalculations
+// by ensuring referential equality of these objects and arrays across renders.
+const CATEGORY_ITEMS = Object.entries(categoryImages).map(([name, image]) => ({ name, image, id: name }));
+const CATEGORY_COLUMNS = { 640: 2, 1024: 3 };
+const EXPLORE_SKELETON_ITEMS = Array.from({ length: 10 }).map((_, i) => ({ id: i }));
+
 export const Explore: React.FC<ExploreProps> = ({ onSelect }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState<WallpaperItem[]>([]);
@@ -252,7 +258,7 @@ export const Explore: React.FC<ExploreProps> = ({ onSelect }) => {
 
             {isSearching && searchResults.length === 0 ? (
               <Masonry<{ id: number }>
-                items={Array.from({ length: 10 }).map((_, i) => ({ id: i }))}
+                items={EXPLORE_SKELETON_ITEMS}
                 gap={8}
                 renderItem={(item) => (
                   <div key={item.id} className="rounded-2xl overflow-hidden">
@@ -417,9 +423,9 @@ export const Explore: React.FC<ExploreProps> = ({ onSelect }) => {
                 <h3 className="text-xs font-black uppercase tracking-widest text-on-surface">Browse Categories</h3>
               </div>
               <Masonry<{ name: string; image: string; id: string }>
-                items={Object.entries(categoryImages).map(([name, image]) => ({ name, image, id: name }))}
+                items={CATEGORY_ITEMS}
                 gap={16}
-                columns={{ 640: 2, 1024: 3 }}
+                columns={CATEGORY_COLUMNS}
                 renderItem={(item, idx) => (
                   <motion.div
                     key={item.name}
