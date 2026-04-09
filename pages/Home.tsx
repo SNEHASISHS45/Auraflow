@@ -148,6 +148,9 @@ const WallpaperCard = React.memo(({
   );
 });
 
+// Preserve referential equality to prevent Masonry effect thrashing
+const SKELETON_ITEMS = Array.from({ length: 10 }).map((_, i) => ({ id: i }));
+
 export const Home: React.FC<HomeProps> = ({ onSelect, likedIds, onLike, customWallpapers = [], onSearchClick }) => {
   const [selectedCategory, setSelectedCategory] = useState('Curated');
   const [pexelsItems, setPexelsItems] = useState<WallpaperItem[]>([]);
@@ -288,7 +291,7 @@ export const Home: React.FC<HomeProps> = ({ onSelect, likedIds, onLike, customWa
       {/* Masonry Loading Skeleton */}
       {loading && allItems.length === 0 && (
         <Masonry<{ id: number }>
-          items={Array.from({ length: 10 }).map((_, i) => ({ id: i }))}
+          items={SKELETON_ITEMS}
           gap={8}
           renderItem={(item) => (
             <div key={item.id} className="space-y-3">

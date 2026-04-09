@@ -43,6 +43,9 @@ export const NotificationSkeleton: React.FC = () => {
     );
 };
 
+// Preserve referential equality to prevent Masonry effect thrashing
+const PROFILE_SKELETON_ITEMS = Array.from({ length: 15 }).map((_, i) => ({ id: i }));
+
 export const ProfileSkeleton: React.FC = () => {
     return (
         <div className="p-8 lg:p-12 space-y-12 animate-in fade-in duration-700">
@@ -58,7 +61,7 @@ export const ProfileSkeleton: React.FC = () => {
                 </div>
             </header>
             <Masonry<{ id: number }>
-                items={Array.from({ length: 15 }).map((_, i) => ({ id: i }))}
+                items={PROFILE_SKELETON_ITEMS}
                 gap={16}
                 renderItem={(item) => (
                     <div className="space-y-3">

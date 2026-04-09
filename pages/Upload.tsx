@@ -1,5 +1,5 @@
 
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { soundService } from '../services/soundService';
 import { ImageAnalysis } from '../services/geminiService';
@@ -54,6 +54,9 @@ export const Upload: React.FC<UploadProps> = ({ onUploadSuccess, currentUser, on
   const [visibility, setVisibility] = useState<'public' | 'private'>('public');
   const [isPublishing, setIsPublishing] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // Preserve referential equality for static columns to prevent Masonry effect thrashing
+  const MODAL_COLUMNS = useMemo(() => ({ 640: 3, 1024: 5 }), []);
 
   const handleBack = () => {
     soundService.playTick();
@@ -387,7 +390,7 @@ export const Upload: React.FC<UploadProps> = ({ onUploadSuccess, currentUser, on
                 <Masonry<UploadItem>
                   items={uploadItems}
                   gap={16}
-                  columns={{ 640: 3, 1024: 5 }}
+                  columns={MODAL_COLUMNS}
                   renderItem={(item, i) => (
                     <motion.div
                       key={item.id}
