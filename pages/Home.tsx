@@ -229,6 +229,10 @@ export const Home: React.FC<HomeProps> = ({ onSelect, likedIds, onLike, customWa
     onLike(id);
   }, [onLike]);
 
+  // Performance Optimization: Convert likedIds to a Set for O(1) lookup
+  // to prevent O(N*M) complexity when rendering the list of wallpapers
+  const likedIdsSet = useMemo(() => new Set(likedIds), [likedIds]);
+
   const customItems = useMemo<WallpaperItem[]>(() => customWallpapers.map(wp => ({
     id: wp.id,
     title: wp.title,
@@ -317,7 +321,7 @@ export const Home: React.FC<HomeProps> = ({ onSelect, likedIds, onLike, customWa
               index={idx}
               onSelect={onSelect}
               onLike={toggleLike}
-              isLiked={likedIds.includes(item.id)}
+              isLiked={likedIdsSet.has(item.id)}
             />
           )}
         />
