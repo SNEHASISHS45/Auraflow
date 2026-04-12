@@ -9,6 +9,8 @@ import { AnimateIcon } from '../components/ui/AnimateIcon';
 import { Search, X, TrendingUp, Sparkles, Play, Image, Film, Clock, Zap } from 'lucide-react';
 import { Masonry } from '../components/ui/Masonry';
 
+const SKELETON_ITEMS_10 = Array.from({ length: 10 }).map((_, i) => ({ id: i }));
+
 interface ExploreProps {
   onSelect: (wp: Wallpaper) => void;
 }
@@ -252,7 +254,7 @@ export const Explore: React.FC<ExploreProps> = ({ onSelect }) => {
 
             {isSearching && searchResults.length === 0 ? (
               <Masonry<{ id: number }>
-                items={Array.from({ length: 10 }).map((_, i) => ({ id: i }))}
+                items={SKELETON_ITEMS_10}
                 gap={8}
                 renderItem={(item) => (
                   <div key={item.id} className="rounded-2xl overflow-hidden">
@@ -267,7 +269,7 @@ export const Explore: React.FC<ExploreProps> = ({ onSelect }) => {
                   gap={8}
                   renderItem={(item, i) => (
                     <motion.div
-                      key={`${item.id}-${i}`}
+                      key={item.id}
                       initial={{ opacity: 0, y: 15 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ type: 'spring', stiffness: 300, damping: 30, delay: (i % 10) * 0.03 }}
