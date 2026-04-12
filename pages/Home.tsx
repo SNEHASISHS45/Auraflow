@@ -8,6 +8,8 @@ import { Skeleton } from '../components/Skeleton';
 import { Play } from 'lucide-react';
 import { Masonry } from '../components/ui/Masonry';
 
+const SKELETON_ITEMS_10 = Array.from({ length: 10 }).map((_, i) => ({ id: i }));
+
 interface HomeProps {
   onSelect: (w: Wallpaper) => void;
   likedIds: string[];
@@ -288,7 +290,7 @@ export const Home: React.FC<HomeProps> = ({ onSelect, likedIds, onLike, customWa
       {/* Masonry Loading Skeleton */}
       {loading && allItems.length === 0 && (
         <Masonry<{ id: number }>
-          items={Array.from({ length: 10 }).map((_, i) => ({ id: i }))}
+          items={SKELETON_ITEMS_10}
           gap={8}
           renderItem={(item) => (
             <div key={item.id} className="space-y-3">
