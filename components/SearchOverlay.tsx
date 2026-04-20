@@ -107,7 +107,7 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({ wallpapers, onSele
                   gap={24}
                   renderItem={(wp, i) => (
                     <motion.div
-                      key={`${wp.id}-${i}`}
+                      key={wp.id} // ⚡ Bolt Optimization: Use only stable ID to prevent remounts during column distribution
                       initial={{ opacity: 0, y: 10 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: i * 0.05 }}

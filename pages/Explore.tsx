@@ -267,7 +267,7 @@ export const Explore: React.FC<ExploreProps> = ({ onSelect }) => {
                   gap={8}
                   renderItem={(item, i) => (
                     <motion.div
-                      key={`${item.id}-${i}`}
+                      key={item.id} // ⚡ Bolt Optimization: Use only stable ID to prevent remounts during column distribution
                       initial={{ opacity: 0, y: 15 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ type: 'spring', stiffness: 300, damping: 30, delay: (i % 10) * 0.03 }}
