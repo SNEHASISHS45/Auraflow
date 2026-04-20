@@ -17,3 +17,7 @@
 ## 2024-05-23 - Code Splitting Routes with AnimatePresence
 **Learning:** Implementing code splitting (`React.lazy`) on `react-router-dom` routes wrapped in `AnimatePresence` requires careful handling. `AnimatePresence` relies on the direct child having a unique `key` to trigger exit animations. Since `Routes` handles the rendering, we must place the `key={location.pathname}` prop on `Routes` itself.
 **Action:** When combining `AnimatePresence`, `Routes`, and `Suspense`, ensure `Suspense` wraps `AnimatePresence` (or vice versa depending on desired loading behavior) and `Routes` is keyed. Use the `import().then(m => ({ default: m.NamedExport }))` pattern for lazy loading named exports.
+
+## 2024-05-23 - Unstable Keys in Reorderable Grid Layouts
+**Learning:** Combining the array index with the item ID (e.g. `key={`${item.id}-${i}`}`) when mapping lists—especially inside complex layout components like `Masonry` that rearrange items and pass new indices—is a critical performance anti-pattern. When the index changes due to reordering or filtering, React destroys and recreates the entire DOM subtree for that item, and Framer Motion needlessly replays enter/exit animations.
+**Action:** When rendering lists within complex layouts or with animations, use ONLY the stable, unique identifier (e.g., `key={item.id}`). Never combine it with the array index unless the items truly lack unique identifiers and the list order is strictly guaranteed never to change.
