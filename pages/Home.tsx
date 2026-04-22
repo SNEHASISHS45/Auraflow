@@ -229,6 +229,10 @@ export const Home: React.FC<HomeProps> = ({ onSelect, likedIds, onLike, customWa
     onLike(id);
   }, [onLike]);
 
+  // Optimization: Convert likedIds array to a Set to achieve O(1) membership checks
+  // during the Masonry list render, avoiding O(N*M) time complexity.
+  const likedSet = useMemo(() => new Set(likedIds), [likedIds]);
+
   const customItems = useMemo<WallpaperItem[]>(() => customWallpapers.map(wp => ({
     id: wp.id,
     title: wp.title,
@@ -317,7 +321,7 @@ export const Home: React.FC<HomeProps> = ({ onSelect, likedIds, onLike, customWa
               index={idx}
               onSelect={onSelect}
               onLike={toggleLike}
-              isLiked={likedIds.includes(item.id)}
+              isLiked={likedSet.has(item.id)}
             />
           )}
         />
