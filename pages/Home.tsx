@@ -246,6 +246,10 @@ export const Home: React.FC<HomeProps> = ({ onSelect, likedIds, onLike, customWa
     videoUrl: wp.videoUrl
   })), [customWallpapers]);
 
+  // ⚡ Bolt Performance Optimization: Pre-compute a Set for O(1) membership lookups
+  // inside the rendering loop (Masonry renderItem), preventing O(N*M) checks.
+  const likedIdsSet = useMemo(() => new Set(likedIds), [likedIds]);
+
   // Filter items based on selected category
   const allItems = useMemo(() => {
     if (selectedCategory === 'Curated') {
@@ -317,7 +321,7 @@ export const Home: React.FC<HomeProps> = ({ onSelect, likedIds, onLike, customWa
               index={idx}
               onSelect={onSelect}
               onLike={toggleLike}
-              isLiked={likedIds.includes(item.id)}
+              isLiked={likedIdsSet.has(item.id)}
             />
           )}
         />
