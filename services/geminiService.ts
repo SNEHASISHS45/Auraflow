@@ -323,6 +323,15 @@ Return ONLY valid JSON, no markdown.`
 
     // Local fallback
     const lowerTags = tags.map(t => t.toLowerCase());
+
+    // Exact match fast path for O(1) lookups
+    for (const tag of lowerTags) {
+      if (tagInsights[tag]) {
+        return tagInsights[tag][Math.floor(Math.random() * tagInsights[tag].length)];
+      }
+    }
+
+    // Fuzzy match fallback
     for (const tag of lowerTags) {
       for (const [key, insights] of Object.entries(tagInsights)) {
         if (tag.includes(key) || key.includes(tag)) {
