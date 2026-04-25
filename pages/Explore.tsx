@@ -267,7 +267,8 @@ export const Explore: React.FC<ExploreProps> = ({ onSelect }) => {
                   gap={8}
                   renderItem={(item, i) => (
                     <motion.div
-                      key={`${item.id}-${i}`}
+                      // Optimization: Use stable IDs for keys to prevent unnecessary component remounts
+                      key={item.id}
                       initial={{ opacity: 0, y: 15 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ type: 'spring', stiffness: 300, damping: 30, delay: (i % 10) * 0.03 }}
