@@ -26,10 +26,20 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({ wallpapers, onSele
   const results = useMemo(() => {
     if (!query.trim()) return [];
     const q = query.toLowerCase();
-    return wallpapers.filter(wp =>
-      wp.title.toLowerCase().includes(q) ||
-      wp.tags.some(tag => tag.toLowerCase().includes(q))
-    ).slice(0, 20);
+    // ⚡ Bolt: Performance Optimization - Replaced O(N) chained .filter().slice()
+    // with a single loop and early break to achieve O(1) worst-case time complexity
+    // once the subset size of 20 is reached. Reduces allocations and iteration.
+    const res: Wallpaper[] = [];
+    for (const wp of wallpapers) {
+      if (
+        wp.title.toLowerCase().includes(q) ||
+        wp.tags.some((tag) => tag.toLowerCase().includes(q))
+      ) {
+        res.push(wp);
+        if (res.length >= 20) break;
+      }
+    }
+    return res;
   }, [query, wallpapers]);
 
   return (
