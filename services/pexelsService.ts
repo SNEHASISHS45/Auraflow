@@ -89,14 +89,23 @@ const headers = {
     'Authorization': API_KEY
 };
 
+const COMMON_WORDS_SET = new Set(['the', 'a', 'an', 'of', 'in', 'on', 'at', 'to', 'for', 'with', 'and', 'or', 'is', 'are', 'was', 'were']);
+
 // Generate tags from alt text or query
 function generateTags(text: string): string[] {
     const words = text.toLowerCase().split(/\s+/);
-    const commonWords = ['the', 'a', 'an', 'of', 'in', 'on', 'at', 'to', 'for', 'with', 'and', 'or', 'is', 'are', 'was', 'were'];
-    return words
-        .filter(word => word.length > 2 && !commonWords.includes(word))
-        .slice(0, 5)
-        .map(word => word.charAt(0).toUpperCase() + word.slice(1));
+    const tags: string[] = [];
+
+    // Performance optimization: Avoid chained .filter().slice().map()
+    // Using a for...of loop with early break reduces allocations and iterations
+    for (const word of words) {
+        if (word.length > 2 && !COMMON_WORDS_SET.has(word)) {
+            tags.push(word.charAt(0).toUpperCase() + word.slice(1));
+            if (tags.length === 5) break;
+        }
+    }
+
+    return tags;
 }
 
 // Convert Pexels photo to our WallpaperItem format

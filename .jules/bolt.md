@@ -17,3 +17,7 @@
 ## 2024-05-23 - Code Splitting Routes with AnimatePresence
 **Learning:** Implementing code splitting (`React.lazy`) on `react-router-dom` routes wrapped in `AnimatePresence` requires careful handling. `AnimatePresence` relies on the direct child having a unique `key` to trigger exit animations. Since `Routes` handles the rendering, we must place the `key={location.pathname}` prop on `Routes` itself.
 **Action:** When combining `AnimatePresence`, `Routes`, and `Suspense`, ensure `Suspense` wraps `AnimatePresence` (or vice versa depending on desired loading behavior) and `Routes` is keyed. Use the `import().then(m => ({ default: m.NamedExport }))` pattern for lazy loading named exports.
+
+## 2024-05-23 - Tag Generation Optimization
+**Learning:** Chained array operations like `.filter().slice().map()` in frequently called functions (like `generateTags` for processing lists of items) can introduce significant GC pressure and computational overhead due to intermediate array allocations and full iterations.
+**Action:** When filtering for a limited subset, use a `for...of` loop with an early break and avoid chained higher-order array methods. Convert static exclude lists to module-level `Set` objects for O(1) lookups instead of using `Array.includes()` inside the loop.
