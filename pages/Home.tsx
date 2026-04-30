@@ -262,6 +262,10 @@ export const Home: React.FC<HomeProps> = ({ onSelect, likedIds, onLike, customWa
     }
   }, [selectedCategory, customItems, pexelsItems]);
 
+  // Optimization: Memoize likedIds into a Set to provide O(1) lookup
+  // for the Masonry list's renderItem function, avoiding O(N * M) performance hits.
+  const likedSet = useMemo(() => new Set(likedIds), [likedIds]);
+
   return (
     <div className="pb-32 px-4 lg:px-12">
       {/* Header Section */}
@@ -317,7 +321,7 @@ export const Home: React.FC<HomeProps> = ({ onSelect, likedIds, onLike, customWa
               index={idx}
               onSelect={onSelect}
               onLike={toggleLike}
-              isLiked={likedIds.includes(item.id)}
+              isLiked={likedSet.has(item.id)}
             />
           )}
         />
