@@ -247,6 +247,9 @@ export const Home: React.FC<HomeProps> = ({ onSelect, likedIds, onLike, customWa
   })), [customWallpapers]);
 
   // Filter items based on selected category
+  // Performance Optimization: Convert likedIds array to Set for O(1) lookups during render loop
+  const likedSet = useMemo(() => new Set(likedIds), [likedIds]);
+
   const allItems = useMemo(() => {
     if (selectedCategory === 'Curated') {
       // Show custom uploads + Pexels mixed feed
@@ -317,7 +320,7 @@ export const Home: React.FC<HomeProps> = ({ onSelect, likedIds, onLike, customWa
               index={idx}
               onSelect={onSelect}
               onLike={toggleLike}
-              isLiked={likedIds.includes(item.id)}
+              isLiked={likedSet.has(item.id)}
             />
           )}
         />
