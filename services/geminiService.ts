@@ -113,6 +113,10 @@ const tagSuggestions: Record<string, string[]> = {
   flower: ['Nature', 'Floral', 'Colorful', 'Spring']
 };
 
+// Pre-cached entries to eliminate Object.entries() overhead in hot paths
+const TAG_INSIGHT_ENTRIES = Object.entries(tagInsights);
+const TAG_SUGGESTION_ENTRIES = Object.entries(tagSuggestions);
+
 // ─── Local Aesthetic Fingerprints ────────────────────────────────────────────
 
 const AESTHETIC_PRESETS: Record<string, {
@@ -323,8 +327,18 @@ Return ONLY valid JSON, no markdown.`
 
     // Local fallback
     const lowerTags = tags.map(t => t.toLowerCase());
+
+    // Fast path: O(1) exact match
     for (const tag of lowerTags) {
-      for (const [key, insights] of Object.entries(tagInsights)) {
+      const exactMatch = tagInsights[tag];
+      if (exactMatch) {
+        return exactMatch[Math.floor(Math.random() * exactMatch.length)];
+      }
+    }
+
+    // Fallback path: O(N) fuzzy matching
+    for (const tag of lowerTags) {
+      for (const [key, insights] of TAG_INSIGHT_ENTRIES) {
         if (tag.includes(key) || key.includes(tag)) {
           return insights[Math.floor(Math.random() * insights.length)];
         }
@@ -538,12 +552,24 @@ Return ONLY valid JSON, no markdown.`
   suggestTagsFromTitle(title: string): string[] {
     const lowerTitle = title.toLowerCase();
     const suggested = new Set<string>();
-    for (const [keyword, tags] of Object.entries(tagSuggestions)) {
+
+    // Use pre-cached entries and avoid functional closures (.forEach)
+    for (const [keyword, tags] of TAG_SUGGESTION_ENTRIES) {
       if (lowerTitle.includes(keyword)) {
-        tags.forEach(tag => suggested.add(tag));
+        for (const tag of tags) {
+          suggested.add(tag);
+        }
       }
     }
+
     if (suggested.size === 0) return ['Wallpaper', 'Digital Art', 'Aesthetic'];
-    return Array.from(suggested).slice(0, 5);
+
+    // Avoid allocating intermediate Array.from() array for slicing
+    const result: string[] = [];
+    for (const tag of suggested) {
+      result.push(tag);
+      if (result.length === 5) break;
+    }
+    return result;
   }
 };
