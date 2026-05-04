@@ -113,6 +113,10 @@ const tagSuggestions: Record<string, string[]> = {
   flower: ['Nature', 'Floral', 'Colorful', 'Spring']
 };
 
+// Pre-calculate entries to avoid O(N) allocation overhead on every function call
+const TAG_INSIGHTS_ENTRIES = Object.entries(tagInsights);
+const TAG_SUGGESTIONS_ENTRIES = Object.entries(tagSuggestions);
+
 // ─── Local Aesthetic Fingerprints ────────────────────────────────────────────
 
 const AESTHETIC_PRESETS: Record<string, {
@@ -322,10 +326,21 @@ Return ONLY valid JSON, no markdown.`
     }
 
     // Local fallback
-    const lowerTags = tags.map(t => t.toLowerCase());
-    for (const tag of lowerTags) {
-      for (const [key, insights] of Object.entries(tagInsights)) {
-        if (tag.includes(key) || key.includes(tag)) {
+
+    // 1. Exact match fast path: O(1) lookup
+    for (const tag of tags) {
+      const lowerTag = tag.toLowerCase();
+      if (Object.hasOwn(tagInsights, lowerTag)) {
+         const insights = tagInsights[lowerTag];
+         return insights[Math.floor(Math.random() * insights.length)];
+      }
+    }
+
+    // 2. Fallback fuzzy matching (avoids map allocation, uses precomputed entries)
+    for (const tag of tags) {
+      const lowerTag = tag.toLowerCase();
+      for (const [key, insights] of TAG_INSIGHTS_ENTRIES) {
+        if (lowerTag.includes(key) || key.includes(lowerTag)) {
           return insights[Math.floor(Math.random() * insights.length)];
         }
       }
@@ -538,12 +553,19 @@ Return ONLY valid JSON, no markdown.`
   suggestTagsFromTitle(title: string): string[] {
     const lowerTitle = title.toLowerCase();
     const suggested = new Set<string>();
-    for (const [keyword, tags] of Object.entries(tagSuggestions)) {
+    for (const [keyword, tags] of TAG_SUGGESTIONS_ENTRIES) {
       if (lowerTitle.includes(keyword)) {
         tags.forEach(tag => suggested.add(tag));
       }
     }
     if (suggested.size === 0) return ['Wallpaper', 'Digital Art', 'Aesthetic'];
-    return Array.from(suggested).slice(0, 5);
+
+    // Performance: Avoid Array.from().slice() to prevent allocating a full intermediate array
+    const result: string[] = [];
+    for (const val of suggested.values()) {
+        result.push(val);
+        if (result.length >= 5) break;
+    }
+    return result;
   }
 };
