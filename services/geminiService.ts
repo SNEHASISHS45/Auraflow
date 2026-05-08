@@ -544,6 +544,14 @@ Return ONLY valid JSON, no markdown.`
       }
     }
     if (suggested.size === 0) return ['Wallpaper', 'Digital Art', 'Aesthetic'];
-    return Array.from(suggested).slice(0, 5);
+
+    // Performance Optimization: Manual iteration avoids creating a full intermediate array
+    // before slicing, which is significantly faster for large Sets when taking a small slice.
+    const limited: string[] = [];
+    for (const tag of suggested) {
+      limited.push(tag);
+      if (limited.length === 5) break;
+    }
+    return limited;
   }
 };
