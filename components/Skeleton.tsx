@@ -2,6 +2,10 @@
 import React from 'react';
 import { Masonry } from './ui/Masonry';
 
+export const SKELETON_ITEMS_15 = Array.from({ length: 15 }).map((_, i) => ({ id: i }));
+export const SKELETON_ITEMS_10 = Array.from({ length: 10 }).map((_, i) => ({ id: i }));
+export const SKELETON_ITEMS_3 = Array.from({ length: 3 }).map((_, i) => ({ id: i }));
+
 interface SkeletonProps {
     className?: string;
 }
@@ -58,7 +62,7 @@ export const ProfileSkeleton: React.FC = () => {
                 </div>
             </header>
             <Masonry<{ id: number }>
-                items={Array.from({ length: 15 }).map((_, i) => ({ id: i }))}
+                items={SKELETON_ITEMS_15}
                 gap={16}
                 renderItem={(item) => (
                     <div className="space-y-3">

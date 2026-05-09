@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { User } from '../types';
 import { soundService } from '../services/soundService';
 import { dbService } from '../services/dbService';
-import { WallpaperSkeleton, Skeleton } from '../components/Skeleton';
+import { WallpaperSkeleton, Skeleton, SKELETON_ITEMS_3 } from '../components/Skeleton';
 import { AnimateIcon } from '../components/ui/AnimateIcon';
 import { UserIcon, EyeIcon, EyeOffIcon, EditIcon, TrashIcon, ChevronRightIcon, LogoutIcon, XIcon, LockIcon } from '../components/ui/Icons';
 import { Masonry } from '../components/ui/Masonry';
@@ -158,7 +158,7 @@ export const Profile: React.FC<ProfileProps> = ({ currentUser, onUserUpdate, onS
           <div className="w-full">
             {loading ? (
               <Masonry<{ id: number }>
-                items={Array.from({ length: 3 }).map((_, i) => ({ id: i }))}
+                items={SKELETON_ITEMS_3}
                 gap={8}
                 renderItem={(item) => (
                   <WallpaperSkeleton key={item.id} />
