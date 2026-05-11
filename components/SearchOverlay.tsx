@@ -26,10 +26,24 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({ wallpapers, onSele
   const results = useMemo(() => {
     if (!query.trim()) return [];
     const q = query.toLowerCase();
-    return wallpapers.filter(wp =>
-      wp.title.toLowerCase().includes(q) ||
-      wp.tags.some(tag => tag.toLowerCase().includes(q))
-    ).slice(0, 20);
+
+    // Performance optimization: Find top N results using a loop with an early break
+    // instead of chaining .filter(...).slice(0, N). This prevents a full O(N) traversal
+    // of the wallpapers array when enough matches are found early.
+    const MAX_RESULTS = 20;
+    const matches: Wallpaper[] = [];
+
+    for (const wp of wallpapers) {
+      if (
+        wp.title.toLowerCase().includes(q) ||
+        wp.tags.some(tag => tag.toLowerCase().includes(q))
+      ) {
+        matches.push(wp);
+        if (matches.length >= MAX_RESULTS) break;
+      }
+    }
+
+    return matches;
   }, [query, wallpapers]);
 
   return (
