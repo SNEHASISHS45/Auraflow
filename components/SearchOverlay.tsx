@@ -26,10 +26,21 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({ wallpapers, onSele
   const results = useMemo(() => {
     if (!query.trim()) return [];
     const q = query.toLowerCase();
-    return wallpapers.filter(wp =>
-      wp.title.toLowerCase().includes(q) ||
-      wp.tags.some(tag => tag.toLowerCase().includes(q))
-    ).slice(0, 20);
+
+    // Performance Optimization: Iterate manually instead of .filter().slice()
+    // to early exit once we've found our maximum needed results, avoiding
+    // full traversal of the large wallpapers array.
+    const res: Wallpaper[] = [];
+    for (const wp of wallpapers) {
+      if (
+        wp.title.toLowerCase().includes(q) ||
+        wp.tags.some(tag => tag.toLowerCase().includes(q))
+      ) {
+        res.push(wp);
+        if (res.length >= 20) break;
+      }
+    }
+    return res;
   }, [query, wallpapers]);
 
   return (
