@@ -17,3 +17,6 @@
 ## 2024-05-23 - Code Splitting Routes with AnimatePresence
 **Learning:** Implementing code splitting (`React.lazy`) on `react-router-dom` routes wrapped in `AnimatePresence` requires careful handling. `AnimatePresence` relies on the direct child having a unique `key` to trigger exit animations. Since `Routes` handles the rendering, we must place the `key={location.pathname}` prop on `Routes` itself.
 **Action:** When combining `AnimatePresence`, `Routes`, and `Suspense`, ensure `Suspense` wraps `AnimatePresence` (or vice versa depending on desired loading behavior) and `Routes` is keyed. Use the `import().then(m => ({ default: m.NamedExport }))` pattern for lazy loading named exports.
+## 2024-03-08 - [Optimize Array Filtering with Early Exit]
+**Learning:** Using chained `.filter(...).slice(0, N)` on large arrays iterates through the entire dataset before slicing, scaling poorly as the array size increases. The operation becomes particularly expensive when evaluating complex filter conditions like `.toLowerCase().includes()` across multiple properties.
+**Action:** Replace `Array.filter(...).slice(0, N)` with a `for...of` loop and a `break` statement when the desired result limit is reached. This bounds the execution time to find `N` items regardless of total array size, drastically reducing memory allocation and compute overhead.
