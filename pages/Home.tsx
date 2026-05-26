@@ -262,6 +262,9 @@ export const Home: React.FC<HomeProps> = ({ onSelect, likedIds, onLike, customWa
     }
   }, [selectedCategory, customItems, pexelsItems]);
 
+  // Convert to Set for O(1) lookup performance inside the render loop
+  const likedIdsSet = useMemo(() => new Set(likedIds), [likedIds]);
+
   return (
     <div className="pb-32 px-4 lg:px-12">
       {/* Header Section */}
@@ -317,7 +320,7 @@ export const Home: React.FC<HomeProps> = ({ onSelect, likedIds, onLike, customWa
               index={idx}
               onSelect={onSelect}
               onLike={toggleLike}
-              isLiked={likedIds.includes(item.id)}
+              isLiked={likedIdsSet.has(item.id)}
             />
           )}
         />

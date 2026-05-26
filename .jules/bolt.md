@@ -17,3 +17,7 @@
 ## 2024-05-23 - Code Splitting Routes with AnimatePresence
 **Learning:** Implementing code splitting (`React.lazy`) on `react-router-dom` routes wrapped in `AnimatePresence` requires careful handling. `AnimatePresence` relies on the direct child having a unique `key` to trigger exit animations. Since `Routes` handles the rendering, we must place the `key={location.pathname}` prop on `Routes` itself.
 **Action:** When combining `AnimatePresence`, `Routes`, and `Suspense`, ensure `Suspense` wraps `AnimatePresence` (or vice versa depending on desired loading behavior) and `Routes` is keyed. Use the `import().then(m => ({ default: m.NamedExport }))` pattern for lazy loading named exports.
+
+## 2026-02-09 - O(N) to O(1) Set Lookup for Lists
+**Learning:** For repeated membership checks inside render loops or list filters (e.g. `isLiked={likedIds.includes(item.id)}`), converting the lookup array to a `Set` (memoized via `useMemo` if in a component, or inline if in a localized block like `savedItems` memo) changes the overall time complexity from O(N * M) to O(M). This prevents UI blocking and excessive operations on large datasets.
+**Action:** Always check array `.includes()` operations inside large array `.map()` or `.filter()` calls and convert the lookup target to a `Set`.
