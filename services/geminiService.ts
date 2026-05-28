@@ -95,6 +95,8 @@ const tagInsights: Record<string, string[]> = {
     "Structured forms build a compelling composition."
   ]
 };
+const TAG_INSIGHTS_ENTRIES = Object.entries(tagInsights);
+
 
 const tagSuggestions: Record<string, string[]> = {
   sunset: ['Nature', 'Warm', 'Gradient', 'Sky'],
@@ -112,6 +114,8 @@ const tagSuggestions: Record<string, string[]> = {
   car: ['Automotive', 'Luxury', 'Speed', 'Modern'],
   flower: ['Nature', 'Floral', 'Colorful', 'Spring']
 };
+const TAG_SUGGESTION_ENTRIES = Object.entries(tagSuggestions);
+
 
 // ─── Local Aesthetic Fingerprints ────────────────────────────────────────────
 
@@ -324,7 +328,7 @@ Return ONLY valid JSON, no markdown.`
     // Local fallback
     const lowerTags = tags.map(t => t.toLowerCase());
     for (const tag of lowerTags) {
-      for (const [key, insights] of Object.entries(tagInsights)) {
+      for (const [key, insights] of TAG_INSIGHTS_ENTRIES) {
         if (tag.includes(key) || key.includes(tag)) {
           return insights[Math.floor(Math.random() * insights.length)];
         }
@@ -514,10 +518,16 @@ Return ONLY valid JSON, no markdown.`
           const suf = aesthetic.suffixes[Math.floor(Math.random() * aesthetic.suffixes.length)];
           const title = `${pre} ${suf} Aura`;
 
+          const tagsList: string[] = [];
+          for (const tag of tags) {
+            tagsList.push(tag);
+            if (tagsList.length >= 10) break;
+          }
+
           resolve({
             title,
             description: insightTemplates[Math.floor(Math.random() * insightTemplates.length)],
-            tags: Array.from(tags).slice(0, 10),
+            tags: tagsList,
             colors: finalColors,
             mood: avgBrightness > 0.6 ? 'Ethereal' : avgBrightness < 0.3 ? 'Nocturnal' : 'Dynamic',
             category: aesthetic.category,
@@ -538,12 +548,22 @@ Return ONLY valid JSON, no markdown.`
   suggestTagsFromTitle(title: string): string[] {
     const lowerTitle = title.toLowerCase();
     const suggested = new Set<string>();
-    for (const [keyword, tags] of Object.entries(tagSuggestions)) {
+    for (const [keyword, tags] of TAG_SUGGESTION_ENTRIES) {
       if (lowerTitle.includes(keyword)) {
-        tags.forEach(tag => suggested.add(tag));
+        for (const tag of tags) {
+          suggested.add(tag);
+          if (suggested.size >= 5) break;
+        }
       }
+      if (suggested.size >= 5) break;
     }
     if (suggested.size === 0) return ['Wallpaper', 'Digital Art', 'Aesthetic'];
-    return Array.from(suggested).slice(0, 5);
+
+    const result: string[] = [];
+    for (const tag of suggested) {
+      result.push(tag);
+      if (result.length >= 5) break;
+    }
+    return result;
   }
 };

@@ -17,3 +17,6 @@
 ## 2024-05-23 - Code Splitting Routes with AnimatePresence
 **Learning:** Implementing code splitting (`React.lazy`) on `react-router-dom` routes wrapped in `AnimatePresence` requires careful handling. `AnimatePresence` relies on the direct child having a unique `key` to trigger exit animations. Since `Routes` handles the rendering, we must place the `key={location.pathname}` prop on `Routes` itself.
 **Action:** When combining `AnimatePresence`, `Routes`, and `Suspense`, ensure `Suspense` wraps `AnimatePresence` (or vice versa depending on desired loading behavior) and `Routes` is keyed. Use the `import().then(m => ({ default: m.NamedExport }))` pattern for lazy loading named exports.
+## 2025-05-28 - Optimize Set conversions and Object.entries
+**Learning:** In hot loops or recurring API response processing, generating `Object.entries()` from static dictionaries creates unnecessary array allocations. Similarly, using `Array.from(Set).slice(0, N)` allocates a full array before truncating.
+**Action:** Define `Object.entries()` results as module-level constants for static maps. When extracting a small subset from a `Set`, use a manual `for...of` loop with a `break` condition to avoid allocating a full intermediate array.
