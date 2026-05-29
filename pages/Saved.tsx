@@ -17,7 +17,10 @@ interface SavedProps {
 
 export const Saved: React.FC<SavedProps> = ({ onSelect, savedIds, wallpapers }) => {
   const savedItems = useMemo(() => {
-    return wallpapers.filter(wp => savedIds.includes(wp.id));
+    // Performance optimization: Avoid O(N*M) list filtering by using a Set
+    // for O(1) membership lookups of saved IDs.
+    const savedSet = new Set(savedIds);
+    return wallpapers.filter(wp => savedSet.has(wp.id));
   }, [savedIds, wallpapers]);
 
   return (
