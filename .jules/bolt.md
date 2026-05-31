@@ -17,3 +17,7 @@
 ## 2024-05-23 - Code Splitting Routes with AnimatePresence
 **Learning:** Implementing code splitting (`React.lazy`) on `react-router-dom` routes wrapped in `AnimatePresence` requires careful handling. `AnimatePresence` relies on the direct child having a unique `key` to trigger exit animations. Since `Routes` handles the rendering, we must place the `key={location.pathname}` prop on `Routes` itself.
 **Action:** When combining `AnimatePresence`, `Routes`, and `Suspense`, ensure `Suspense` wraps `AnimatePresence` (or vice versa depending on desired loading behavior) and `Routes` is keyed. Use the `import().then(m => ({ default: m.NamedExport }))` pattern for lazy loading named exports.
+
+## 2024-05-31 - Array.includes() Performance Bottleneck inside React render loops
+**Learning:** Found instances where arrays (`likedIds`, `savedIds`) were being used with `.includes(item.id)` during the render loop of a list or grid (`Masonry`). This results in an O(N * M) time complexity where N is the number of total items and M is the number of liked/saved items. Since this happens frequently during filtering and rendering across infinite scroll pages, this is a significant bottleneck.
+**Action:** Always memoize arrays into Sets for static condition lookups (`likedIdsSet = useMemo(() => new Set(likedIds), [likedIds])`) to achieve O(1) time complexity when querying membership frequently, such as inside map or filter operations.
