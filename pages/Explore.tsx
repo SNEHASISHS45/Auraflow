@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { soundService } from '../services/soundService';
 import { pexelsService, WallpaperItem } from '../services/pexelsService';
 import { wallhavenService } from '../services/wallhavenService';
-import { Skeleton } from '../components/Skeleton';
+import { Skeleton, SKELETON_ITEMS_10 } from '../components/Skeleton';
 import { Wallpaper } from '../types';
 import { AnimateIcon } from '../components/ui/AnimateIcon';
 import { Search, X, TrendingUp, Sparkles, Play, Image, Film, Clock, Zap } from 'lucide-react';
@@ -252,7 +252,7 @@ export const Explore: React.FC<ExploreProps> = ({ onSelect }) => {
 
             {isSearching && searchResults.length === 0 ? (
               <Masonry<{ id: number }>
-                items={Array.from({ length: 10 }).map((_, i) => ({ id: i }))}
+                items={SKELETON_ITEMS_10}
                 gap={8}
                 renderItem={(item) => (
                   <div key={item.id} className="rounded-2xl overflow-hidden">

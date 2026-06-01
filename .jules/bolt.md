@@ -17,3 +17,7 @@
 ## 2024-05-23 - Code Splitting Routes with AnimatePresence
 **Learning:** Implementing code splitting (`React.lazy`) on `react-router-dom` routes wrapped in `AnimatePresence` requires careful handling. `AnimatePresence` relies on the direct child having a unique `key` to trigger exit animations. Since `Routes` handles the rendering, we must place the `key={location.pathname}` prop on `Routes` itself.
 **Action:** When combining `AnimatePresence`, `Routes`, and `Suspense`, ensure `Suspense` wraps `AnimatePresence` (or vice versa depending on desired loading behavior) and `Routes` is keyed. Use the `import().then(m => ({ default: m.NamedExport }))` pattern for lazy loading named exports.
+
+## 2026-02-10 - Masonry Re-render Optimization
+**Learning:** The `Masonry` layout component re-computes layout distributions whenever its `items` prop array reference changes. Inline arrays like `Array.from({ length: 10 }).map(...)` trigger full layout recalculations on every render even when the application is just showing a static skeleton loading state.
+**Action:** Extract inline array constructions into referentially stable module-level constants (e.g. `const SKELETON_ITEMS_10 = ...`) and pass the constants to the `items` prop, avoiding unnecessary re-renders.

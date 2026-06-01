@@ -6,6 +6,12 @@ interface SkeletonProps {
     className?: string;
 }
 
+// Extracted to constants for referential stability to prevent Masonry re-renders
+// Performance impact: Avoids O(N) layout recalculation on every render while skeletons are visible.
+export const SKELETON_ITEMS_3 = Array.from({ length: 3 }).map((_, i) => ({ id: i }));
+export const SKELETON_ITEMS_10 = Array.from({ length: 10 }).map((_, i) => ({ id: i }));
+export const SKELETON_ITEMS_15 = Array.from({ length: 15 }).map((_, i) => ({ id: i }));
+
 export const Skeleton: React.FC<SkeletonProps> = ({ className = "" }) => {
     return (
         <div className={`skeleton rounded-lg ${className}`} />
@@ -58,7 +64,7 @@ export const ProfileSkeleton: React.FC = () => {
                 </div>
             </header>
             <Masonry<{ id: number }>
-                items={Array.from({ length: 15 }).map((_, i) => ({ id: i }))}
+                items={SKELETON_ITEMS_15}
                 gap={16}
                 renderItem={(item) => (
                     <div className="space-y-3">
