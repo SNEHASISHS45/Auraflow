@@ -90,11 +90,12 @@ const headers = {
 };
 
 // Generate tags from alt text or query
+// O(1) lookup optimization, lifted out of the function
+const COMMON_WORDS_SET = new Set(['the', 'a', 'an', 'of', 'in', 'on', 'at', 'to', 'for', 'with', 'and', 'or', 'is', 'are', 'was', 'were']);
 function generateTags(text: string): string[] {
     const words = text.toLowerCase().split(/\s+/);
-    const commonWords = ['the', 'a', 'an', 'of', 'in', 'on', 'at', 'to', 'for', 'with', 'and', 'or', 'is', 'are', 'was', 'were'];
     return words
-        .filter(word => word.length > 2 && !commonWords.includes(word))
+        .filter(word => word.length > 2 && !COMMON_WORDS_SET.has(word))
         .slice(0, 5)
         .map(word => word.charAt(0).toUpperCase() + word.slice(1));
 }
