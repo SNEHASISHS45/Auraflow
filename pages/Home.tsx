@@ -253,9 +253,16 @@ export const Home: React.FC<HomeProps> = ({ onSelect, likedIds, onLike, customWa
       return [...customItems, ...pexelsItems];
     } else if (selectedCategory === 'Live') {
       // Show ONLY items with actual video URLs
-      const liveCustom = customItems.filter(i => i.type === 'video' && i.videoUrl);
-      const liveVideos = pexelsItems.filter(i => i.type === 'video' && i.videoUrl);
-      return [...liveCustom, ...liveVideos];
+      // ⚡ Bolt: Iterate manually and push to a single array instead of
+      // allocating multiple intermediate arrays with chained .filter() + spread
+      const results: WallpaperItem[] = [];
+      for (const item of customItems) {
+        if (item.type === 'video' && item.videoUrl) results.push(item);
+      }
+      for (const item of pexelsItems) {
+        if (item.type === 'video' && item.videoUrl) results.push(item);
+      }
+      return results;
     } else {
       // Show only Pexels items for other categories
       return pexelsItems;
