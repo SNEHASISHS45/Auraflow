@@ -26,10 +26,31 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({ wallpapers, onSele
   const results = useMemo(() => {
     if (!query.trim()) return [];
     const q = query.toLowerCase();
-    return wallpapers.filter(wp =>
-      wp.title.toLowerCase().includes(q) ||
-      wp.tags.some(tag => tag.toLowerCase().includes(q))
-    ).slice(0, 20);
+    const matches: Wallpaper[] = [];
+
+    // Bolt Optimization: Stop iterating once we have 20 results
+    for (const wp of wallpapers) {
+      if (wp.title.toLowerCase().includes(q)) {
+        matches.push(wp);
+        if (matches.length === 20) break;
+        continue;
+      }
+
+      let tagMatch = false;
+      for (const tag of wp.tags) {
+        if (tag.toLowerCase().includes(q)) {
+          tagMatch = true;
+          break;
+        }
+      }
+
+      if (tagMatch) {
+        matches.push(wp);
+        if (matches.length === 20) break;
+      }
+    }
+
+    return matches;
   }, [query, wallpapers]);
 
   return (
