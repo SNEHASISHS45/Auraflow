@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { soundService } from '../services/soundService';
 import { pexelsService, WallpaperItem } from '../services/pexelsService';
 import { wallhavenService } from '../services/wallhavenService';
-import { Skeleton } from '../components/Skeleton';
+import { Skeleton, SKELETON_ITEMS_10 } from '../components/Skeleton';
 import { Wallpaper } from '../types';
 import { AnimateIcon } from '../components/ui/AnimateIcon';
 import { Search, X, TrendingUp, Sparkles, Play, Image, Film, Clock, Zap } from 'lucide-react';
@@ -50,6 +50,8 @@ const categoryImages: Record<string, string> = {
   'Space': 'https://images.pexels.com/photos/956981/milky-way-starry-sky-night-sky-star-956981.jpeg?auto=compress&cs=tinysrgb&w=600',
   'Abstract': 'https://images.pexels.com/photos/2110951/pexels-photo-2110951.jpeg?auto=compress&cs=tinysrgb&w=600',
 };
+
+const CATEGORY_ITEMS = Object.entries(categoryImages).map(([name, image]) => ({ name, image, id: name }));
 
 export const Explore: React.FC<ExploreProps> = ({ onSelect }) => {
   const [searchQuery, setSearchQuery] = useState('');
@@ -252,7 +254,7 @@ export const Explore: React.FC<ExploreProps> = ({ onSelect }) => {
 
             {isSearching && searchResults.length === 0 ? (
               <Masonry<{ id: number }>
-                items={Array.from({ length: 10 }).map((_, i) => ({ id: i }))}
+                items={SKELETON_ITEMS_10}
                 gap={8}
                 renderItem={(item) => (
                   <div key={item.id} className="rounded-2xl overflow-hidden">
@@ -417,7 +419,7 @@ export const Explore: React.FC<ExploreProps> = ({ onSelect }) => {
                 <h3 className="text-xs font-black uppercase tracking-widest text-on-surface">Browse Categories</h3>
               </div>
               <Masonry<{ name: string; image: string; id: string }>
-                items={Object.entries(categoryImages).map(([name, image]) => ({ name, image, id: name }))}
+                items={CATEGORY_ITEMS}
                 gap={16}
                 columns={{ 640: 2, 1024: 3 }}
                 renderItem={(item, idx) => (
