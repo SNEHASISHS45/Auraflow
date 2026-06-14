@@ -17,3 +17,6 @@
 ## 2024-05-23 - Code Splitting Routes with AnimatePresence
 **Learning:** Implementing code splitting (`React.lazy`) on `react-router-dom` routes wrapped in `AnimatePresence` requires careful handling. `AnimatePresence` relies on the direct child having a unique `key` to trigger exit animations. Since `Routes` handles the rendering, we must place the `key={location.pathname}` prop on `Routes` itself.
 **Action:** When combining `AnimatePresence`, `Routes`, and `Suspense`, ensure `Suspense` wraps `AnimatePresence` (or vice versa depending on desired loading behavior) and `Routes` is keyed. Use the `import().then(m => ({ default: m.NamedExport }))` pattern for lazy loading named exports.
+## 2024-05-18 - [Referential Stability in Masonry Component]
+**Learning:** Passing an inline-created array (e.g., `Array.from({ length: 10 }).map(...)`) to the `items` prop of `components/ui/Masonry.tsx` causes full layout recalculations on every render because `useMemo` in `Masonry` checks the `items` array reference.
+**Action:** Extract static lists into constant variables (e.g., `SKELETON_ITEMS_10`) outside of components to guarantee referential stability and optimize re-renders in list layouts.
