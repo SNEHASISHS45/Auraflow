@@ -71,7 +71,15 @@ export const Explore: React.FC<ExploreProps> = ({ onSelect }) => {
 
   // Save recent search
   const saveRecentSearch = (query: string) => {
-    const updated = [query, ...recentSearches.filter(s => s !== query)].slice(0, 5);
+    const updated = [...recentSearches];
+    const idx = updated.indexOf(query);
+    if (idx !== -1) {
+      updated.splice(idx, 1);
+    }
+    updated.unshift(query);
+    if (updated.length > 5) {
+      updated.splice(5);
+    }
     setRecentSearches(updated);
     localStorage.setItem('recentSearches', JSON.stringify(updated));
   };
