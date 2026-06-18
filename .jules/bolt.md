@@ -17,3 +17,6 @@
 ## 2024-05-23 - Code Splitting Routes with AnimatePresence
 **Learning:** Implementing code splitting (`React.lazy`) on `react-router-dom` routes wrapped in `AnimatePresence` requires careful handling. `AnimatePresence` relies on the direct child having a unique `key` to trigger exit animations. Since `Routes` handles the rendering, we must place the `key={location.pathname}` prop on `Routes` itself.
 **Action:** When combining `AnimatePresence`, `Routes`, and `Suspense`, ensure `Suspense` wraps `AnimatePresence` (or vice versa depending on desired loading behavior) and `Routes` is keyed. Use the `import().then(m => ({ default: m.NamedExport }))` pattern for lazy loading named exports.
+## 2025-02-12 - [Render Loop Optimization: Set.has vs Array.includes]
+**Learning:** Checking for item membership using `Array.includes()` within a rendering loop or list filter operation creates an $O(N \times M)$ time complexity trap. Even small arrays can degrade performance when rendering large lists.
+**Action:** Always memoize lookup collections into a `Set` (using `useMemo` in React) before entering the map/filter loop to achieve $O(1)$ lookups and prevent unnecessary rendering bottlenecks.
