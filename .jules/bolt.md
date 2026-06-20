@@ -17,3 +17,7 @@
 ## 2024-05-23 - Code Splitting Routes with AnimatePresence
 **Learning:** Implementing code splitting (`React.lazy`) on `react-router-dom` routes wrapped in `AnimatePresence` requires careful handling. `AnimatePresence` relies on the direct child having a unique `key` to trigger exit animations. Since `Routes` handles the rendering, we must place the `key={location.pathname}` prop on `Routes` itself.
 **Action:** When combining `AnimatePresence`, `Routes`, and `Suspense`, ensure `Suspense` wraps `AnimatePresence` (or vice versa depending on desired loading behavior) and `Routes` is keyed. Use the `import().then(m => ({ default: m.NamedExport }))` pattern for lazy loading named exports.
+
+## 2024-06-20 - [O(N^2) Anti-Patterns in useMemo]
+**Learning:** Chained array operations like `.filter(...).slice(0, N)` inside `useMemo` hooks force an entire traversal of the dataset even when only a subset is needed. Combined with `Array.includes()` for lookups against arrays of keys, this causes O(N * M) performance degradation that scales poorly with larger datasets.
+**Action:** When extracting a subset of matched items, use `for...of` with an early `break` instead of `.filter().slice()`. When mapping or filtering against an array of identifiers within a loop, unconditionally pre-convert the identifier array to a `Set` to achieve O(N + M) complexity via O(1) lookups.
