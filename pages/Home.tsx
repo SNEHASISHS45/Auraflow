@@ -149,6 +149,9 @@ const WallpaperCard = React.memo(({
 });
 
 export const Home: React.FC<HomeProps> = ({ onSelect, likedIds, onLike, customWallpapers = [], onSearchClick }) => {
+  // Memoize liked IDs as a Set for O(1) lookups in render lists
+  const likedSet = useMemo(() => new Set(likedIds), [likedIds]);
+
   const [selectedCategory, setSelectedCategory] = useState('Curated');
   const [pexelsItems, setPexelsItems] = useState<WallpaperItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -317,7 +320,7 @@ export const Home: React.FC<HomeProps> = ({ onSelect, likedIds, onLike, customWa
               index={idx}
               onSelect={onSelect}
               onLike={toggleLike}
-              isLiked={likedIds.includes(item.id)}
+              isLiked={likedSet.has(item.id)}
             />
           )}
         />

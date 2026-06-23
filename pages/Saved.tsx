@@ -16,9 +16,11 @@ interface SavedProps {
 }
 
 export const Saved: React.FC<SavedProps> = ({ onSelect, savedIds, wallpapers }) => {
+  const savedSet = useMemo(() => new Set(savedIds), [savedIds]);
+
   const savedItems = useMemo(() => {
-    return wallpapers.filter(wp => savedIds.includes(wp.id));
-  }, [savedIds, wallpapers]);
+    return wallpapers.filter(wp => savedSet.has(wp.id));
+  }, [savedSet, wallpapers]);
 
   return (
     <div className="p-6 pb-40 min-h-screen bg-background-dark">

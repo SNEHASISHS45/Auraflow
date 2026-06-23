@@ -89,12 +89,13 @@ const headers = {
     'Authorization': API_KEY
 };
 
+const COMMON_WORDS = new Set(['the', 'a', 'an', 'of', 'in', 'on', 'at', 'to', 'for', 'with', 'and', 'or', 'is', 'are', 'was', 'were']);
+
 // Generate tags from alt text or query
 function generateTags(text: string): string[] {
     const words = text.toLowerCase().split(/\s+/);
-    const commonWords = ['the', 'a', 'an', 'of', 'in', 'on', 'at', 'to', 'for', 'with', 'and', 'or', 'is', 'are', 'was', 'were'];
     return words
-        .filter(word => word.length > 2 && !commonWords.includes(word))
+        .filter(word => word.length > 2 && !COMMON_WORDS.has(word))
         .slice(0, 5)
         .map(word => word.charAt(0).toUpperCase() + word.slice(1));
 }
