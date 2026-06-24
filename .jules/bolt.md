@@ -17,3 +17,6 @@
 ## 2024-05-23 - Code Splitting Routes with AnimatePresence
 **Learning:** Implementing code splitting (`React.lazy`) on `react-router-dom` routes wrapped in `AnimatePresence` requires careful handling. `AnimatePresence` relies on the direct child having a unique `key` to trigger exit animations. Since `Routes` handles the rendering, we must place the `key={location.pathname}` prop on `Routes` itself.
 **Action:** When combining `AnimatePresence`, `Routes`, and `Suspense`, ensure `Suspense` wraps `AnimatePresence` (or vice versa depending on desired loading behavior) and `Routes` is keyed. Use the `import().then(m => ({ default: m.NamedExport }))` pattern for lazy loading named exports.
+## 2024-05-17 - [Array includes in render loop]
+**Learning:** Found multiple instances where `array.includes` was used inside `.map` and `.filter` loops in React components (`Home.tsx`, `Saved.tsx`). This causes $O(N \times M)$ complexity. Additionally, constant arrays inside functions (like `commonWords` in `generateTags`) cause unnecessary re-allocations on each function execution.
+**Action:** Converted these arrays to `Set` objects using `useMemo` for React components or module-level variables for pure functions, changing the lookup complexity to $O(1)$. Make sure to include explanatory inline comments starting with `⚡ Bolt:` to document the exact optimization reason.
