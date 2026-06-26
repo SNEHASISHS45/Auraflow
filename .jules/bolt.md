@@ -17,3 +17,6 @@
 ## 2024-05-23 - Code Splitting Routes with AnimatePresence
 **Learning:** Implementing code splitting (`React.lazy`) on `react-router-dom` routes wrapped in `AnimatePresence` requires careful handling. `AnimatePresence` relies on the direct child having a unique `key` to trigger exit animations. Since `Routes` handles the rendering, we must place the `key={location.pathname}` prop on `Routes` itself.
 **Action:** When combining `AnimatePresence`, `Routes`, and `Suspense`, ensure `Suspense` wraps `AnimatePresence` (or vice versa depending on desired loading behavior) and `Routes` is keyed. Use the `import().then(m => ({ default: m.NamedExport }))` pattern for lazy loading named exports.
+## 2024-05-18 - [Optimization] O(1) Lookups for Array Inclusions in Rendering and Filtering
+**Learning:** Checking for membership using `.includes()` inside loops (like React array mappings or filter methods) results in O(N x M) time complexity. This can cause significant frame drops on heavy renders like large Masonry layouts or Vault listings.
+**Action:** When filtering a large list against a subset of IDs or checking membership within a rendering map, convert the array of IDs to a `Set` within a `useMemo` block first, allowing O(1) `.has()` lookups.
