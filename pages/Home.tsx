@@ -149,6 +149,9 @@ const WallpaperCard = React.memo(({
 });
 
 export const Home: React.FC<HomeProps> = ({ onSelect, likedIds, onLike, customWallpapers = [], onSearchClick }) => {
+  // ⚡ Bolt: Convert array to Set for O(1) lookups instead of O(M) inside O(N) render loop
+  const likedIdsSet = useMemo(() => new Set(likedIds), [likedIds]);
+
   const [selectedCategory, setSelectedCategory] = useState('Curated');
   const [pexelsItems, setPexelsItems] = useState<WallpaperItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -317,7 +320,7 @@ export const Home: React.FC<HomeProps> = ({ onSelect, likedIds, onLike, customWa
               index={idx}
               onSelect={onSelect}
               onLike={toggleLike}
-              isLiked={likedIds.includes(item.id)}
+              isLiked={likedIdsSet.has(item.id)}
             />
           )}
         />
