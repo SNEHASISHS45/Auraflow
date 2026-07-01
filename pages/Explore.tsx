@@ -71,7 +71,14 @@ export const Explore: React.FC<ExploreProps> = ({ onSelect }) => {
 
   // Save recent search
   const saveRecentSearch = (query: string) => {
-    const updated = [query, ...recentSearches.filter(s => s !== query)].slice(0, 5);
+    // ⚡ Bolt: Replaced chained .filter().slice() with manual array mutation.
+    // This avoids unnecessary array allocations and is more efficient for small, fixed-size lists.
+    const updated = [...recentSearches];
+    const index = updated.indexOf(query);
+    if (index !== -1) updated.splice(index, 1);
+    updated.unshift(query);
+    if (updated.length > 5) updated.pop();
+
     setRecentSearches(updated);
     localStorage.setItem('recentSearches', JSON.stringify(updated));
   };

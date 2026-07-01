@@ -17,3 +17,11 @@
 ## 2024-05-23 - Code Splitting Routes with AnimatePresence
 **Learning:** Implementing code splitting (`React.lazy`) on `react-router-dom` routes wrapped in `AnimatePresence` requires careful handling. `AnimatePresence` relies on the direct child having a unique `key` to trigger exit animations. Since `Routes` handles the rendering, we must place the `key={location.pathname}` prop on `Routes` itself.
 **Action:** When combining `AnimatePresence`, `Routes`, and `Suspense`, ensure `Suspense` wraps `AnimatePresence` (or vice versa depending on desired loading behavior) and `Routes` is keyed. Use the `import().then(m => ({ default: m.NamedExport }))` pattern for lazy loading named exports.
+
+## 2024-05-23 - Performance Anti-Patterns in List Filtering
+**Learning:** Chaining `.filter().slice()` forces a full iteration and complete array allocation for results that might be immediately discarded. In `SearchOverlay.tsx` this was causing full traversals over potentially large arrays of wallpapers.
+**Action:** Use a `for...of` loop with manual matching and an early `break` for finding a limited number of matching results to avoid intermediate allocations and full array iterations.
+
+## 2024-05-23 - History List Mutation vs Spreads
+**Learning:** Using spread operators with `.filter()` on small history arrays (like recent searches) causes unnecessary allocations.
+**Action:** When managing short fixed-size list updates (like a 5-item history queue), use manual array mutations (`indexOf`, `splice`, `unshift`, `pop`) on a shallow copy instead of spreading a filtered result.
