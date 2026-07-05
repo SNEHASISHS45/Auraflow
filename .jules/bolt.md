@@ -17,3 +17,7 @@
 ## 2024-05-23 - Code Splitting Routes with AnimatePresence
 **Learning:** Implementing code splitting (`React.lazy`) on `react-router-dom` routes wrapped in `AnimatePresence` requires careful handling. `AnimatePresence` relies on the direct child having a unique `key` to trigger exit animations. Since `Routes` handles the rendering, we must place the `key={location.pathname}` prop on `Routes` itself.
 **Action:** When combining `AnimatePresence`, `Routes`, and `Suspense`, ensure `Suspense` wraps `AnimatePresence` (or vice versa depending on desired loading behavior) and `Routes` is keyed. Use the `import().then(m => ({ default: m.NamedExport }))` pattern for lazy loading named exports.
+
+## 2026-02-09 - O(N*M) Array.includes() and Array.filter().slice() performance
+**Learning:** In React components like `Saved.tsx` and `SearchOverlay.tsx`, filtering large sets of items using `wallpapers.filter(wp => savedIds.includes(wp.id))` results in $O(N \times M)$ complexity. Furthermore, `array.filter(...).slice(0, 20)` iterates over the entire source array even if the required number of items has already been found. This significantly slows down lookups and array iterations.
+**Action:** Always replace `.includes()` checks inside `.filter()` loops with `Set.has()` by memoizing the array into a `Set` for $O(1)$ lookups. Use standard `for...of` loops with an early `break` condition when limiting the number of matching items instead of chaining `.filter()` and `.slice()`.
