@@ -246,6 +246,9 @@ export const Home: React.FC<HomeProps> = ({ onSelect, likedIds, onLike, customWa
     videoUrl: wp.videoUrl
   })), [customWallpapers]);
 
+  // Optimize likedIds lookup in render loop
+  const likedIdsSet = useMemo(() => new Set(likedIds), [likedIds]);
+
   // Filter items based on selected category
   const allItems = useMemo(() => {
     if (selectedCategory === 'Curated') {
@@ -317,7 +320,7 @@ export const Home: React.FC<HomeProps> = ({ onSelect, likedIds, onLike, customWa
               index={idx}
               onSelect={onSelect}
               onLike={toggleLike}
-              isLiked={likedIds.includes(item.id)}
+              isLiked={likedIdsSet.has(item.id)}
             />
           )}
         />
